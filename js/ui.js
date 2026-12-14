@@ -11,6 +11,7 @@
 
   const ui = (CM.ui = {
     age: 'junior',
+    tab: 'pet',      // いま光らせているタブ
     run: null,
     clock: null,     // 選ぶまでにかかった時間
     countdown: null, // 制限時間バー
@@ -22,7 +23,7 @@
   /* ---------- 小さな部品 ---------- */
 
   function buddyFace() {
-    const b = cfg.buddy;
+    const b = CM.buddy();
     return b.image
       ? '<img class="buddy-img" src="' + T.esc(b.image) + '" alt="">'
       : '<span class="buddy-emoji" aria-hidden="true">' + b.emoji + '</span>';
@@ -30,7 +31,7 @@
 
   function buddySay(innerHtml) {
     return '<div class="buddy">' +
-      '<div class="buddy-face">' + buddyFace() + '<span class="buddy-name">' + T.esc(cfg.buddy.name) + '</span></div>' +
+      '<div class="buddy-face">' + buddyFace() + '<span class="buddy-name">' + T.esc(CM.buddy().name) + '</span></div>' +
       '<div class="bubble">' + innerHtml + '</div></div>';
   }
 
@@ -89,13 +90,22 @@
 
   /* ---------- 画面の切り替え ---------- */
 
+  // 下のタブを光らせる（遊んでいる間は「もんだい」）
+  function setTab(name) {
+    ui.tab = name;
+    document.querySelectorAll('.tabbar [data-go]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.go === name);
+      if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+
   ui.go = function (name) {
     stopTimers();
     $('#stop').hidden = true;
-    document.querySelectorAll('[data-go]').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.go === name);
-    });
-    if (name === 'home') renderHome();
+    if (name === 'home') name = 'pet';
+    setTab(name);
+    if (name === 'pet') renderPet();
+    else if (name === 'quest') renderQuest();
     else if (name === 'zukan') renderZukan();
     else if (name === 'records') renderRecords();
     window.scrollTo(0, 0);
@@ -117,9 +127,10 @@
       b.addEventListener('click', function () { ui.go(b.dataset.go); });
     });
     document.querySelectorAll('[data-age]').forEach(function (b) {
-      b.addEventListener('click', function () { ui.setAge(b.dataset.age); ui.go('home'); });
+      b.addEventListener('click', function () { ui.setAge(b.dataset.age); ui.go(ui.tab); });
     });
-    ui.go('home');
+    syncBrand();
+    ui.go('pet');
   };
 
   /* ---------- 育てるキャラ ---------- */
@@ -133,6 +144,7 @@
     clean:  { junior: 'ちょっとよごれちゃった。おふろに入《はい》りたいな。', senior: '少しよごれちゃった。おふろに入りたいな。' },
     faint:  { junior: 'ちからが出《で》ない…。ごはんをたべたら、元気《げんき》になるよ。', senior: '力が出ない…。ごはんを食べたら、元気になるよ。' },
     noStock:{ junior: 'もんだいに正解《せいかい》すると、ごはんがもらえるよ。', senior: '問題に正解すると、ごはんがもらえるよ。' },
+    hello:  { junior: 'はじめまして！ これから、よろしくね。', senior: 'はじめまして！ これから、よろしくね。' },
     noSign: { junior: 'まだ見《み》つけたサインがないよ。まずは、おはなしをあそんでみよう。', senior: 'まだ見つけたサインがないよ。まずは、場面を遊んでみよう。' },
     eat:    { junior: 'もぐもぐ…おいしい！', senior: 'もぐもぐ…おいしい！' },
     levelUp:{ junior: 'もぐもぐ…おいしい！ レベルアップしたよ！', senior: 'もぐもぐ…おいしい！ レベルアップしたよ！' },
@@ -140,10 +152,11 @@
   };
 
   function petFace(mood) {
-    const img = (cfg.pet.images && cfg.pet.images[mood]) || cfg.buddy.image;
+    const b = CM.buddy();
+    const img = (b.images && b.images[mood]) || b.image || (cfg.pet.images && cfg.pet.images[mood]);
     return img
       ? '<img class="buddy-img pet-img" src="' + T.esc(img) + '" alt="">'
-      : '<span class="pet-emoji" aria-hidden="true">' + cfg.buddy.emoji + '</span>';
+      : '<span class="pet-emoji" aria-hidden="true">' + CM.buddy().emoji + '</span>';
   }
 
   function gauge(label, icon, value, cls) {
@@ -162,11 +175,11 @@
   function petHtml(sayKey) {
     const p = CM.pet.get();
     const key = sayKey || (p.mood === 'faint' ? 'faint' : p.low ? p.low : p.stock === 0 && p.hunger < 70 ? 'noStock' : p.mood);
-    return '<section class="pet" data-mood="' + p.mood + '" aria-label="' + T.esc(cfg.buddy.name) + 'のようす">' +
+    return '<section class="pet" data-mood="' + p.mood + '" aria-label="' + T.esc(CM.buddy().name) + 'のようす">' +
       '<div class="pet-face"><span class="pet-body">' + petFace(p.mood) + '</span>' +
       (MOOD_MARK[p.mood] ? '<span class="pet-mark" aria-hidden="true">' + MOOD_MARK[p.mood] + '</span>' : '') + '</div>' +
       '<div class="pet-main">' +
-      '<p class="pet-name">' + T.esc(cfg.buddy.name) + ' <span class="pet-lv">Lv.' + p.level + '</span>' +
+      '<p class="pet-name">' + T.esc(CM.buddy().name) + ' <span class="pet-lv">Lv.' + p.level + '</span>' +
       '<span class="pet-next">つぎのレベルまで ごはん' + p.toNext + 'こ</span></p>' +
       '<p class="pet-say">' + T.html(SAY[key], ui.age) + '</p>' +
       '<div class="gauges">' + gauge('まんぷく', '🍙', p.hunger, 'hunger') + gauge('きれい', '🫧', p.clean, 'clean') + '</div>' +
@@ -200,12 +213,70 @@
     });
   }
 
-  /* ---------- ホーム ---------- */
+  /* ---------- ごはんの画面（キャラを育てる） ---------- */
 
-  function renderHome() {
+  // 最初だけ：いっしょに育てる動物をえらぶ
+  function renderChoose() {
+    let picked = null;
+    let edited = false;   // 子どもが自分で書きはじめたら、動物ごとの名前で上書きしない
+    screen().innerHTML =
+      '<section class="choose"><p class="eyebrow">はじめまして</p>' +
+      '<h1>どの子と いっしょに がんばる？</h1>' +
+      '<p class="hero-sub">えらんだ子に、ごはんをあげて育てていくよ。あとからは かえられないから、ゆっくり えらんでね。</p>' +
+      '<div class="animals">' + cfg.animals.map(function (a) {
+        const img = a.image
+          ? '<img class="animal-img" src="' + T.esc(a.image) + '" alt="">'
+          : '<span class="animal-emoji" aria-hidden="true">' + a.emoji + '</span>';
+        return '<button class="animal" data-animal="' + T.esc(a.id) + '" aria-pressed="false">' + img +
+          '<span class="animal-kind">' + T.esc(a.kind) + '</span></button>';
+      }).join('') + '</div>' +
+      '<p class="choose-say" aria-live="polite">&nbsp;</p>' +
+      '<div class="name-box" hidden><label for="petname">なまえを つけてね</label>' +
+      '<input id="petname" type="text" maxlength="8" autocomplete="off" placeholder="なまえ（8もじまで）">' +
+      '<small>ほんとうの名前や、学校の名前は つけないでね。</small></div>' +
+      '<div class="actions"><button class="btn primary" id="adopt" disabled>この子と はじめる</button></div></section>';
+    screen().querySelectorAll('.animal').forEach(function (b) {
+      b.addEventListener('click', function () {
+        picked = b.dataset.animal;
+        screen().querySelectorAll('.animal').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        const a = cfg.animals.filter(function (x) { return x.id === picked; })[0];
+        $('.choose-say').textContent = a.kind + 'を えらんだよ。';
+        $('.name-box').hidden = false;
+        if (!edited) $('#petname').value = a.name;
+        $('#adopt').disabled = false;
+      });
+    });
+    $('#petname').addEventListener('input', function () { edited = true; });
+    $('#petname').addEventListener('keydown', function (e) { if (e.key === 'Enter' && picked) $('#adopt').click(); });
+    $('#adopt').addEventListener('click', function () {
+      if (!picked) return;
+      CM.pet.choose(picked, $('#petname').value);
+      syncBrand();
+      renderPet('hello');
+    });
+  }
+
+  // 上のバーのマークを、えらんだ動物に
+  function syncBrand() {
+    const m = $('.brand-mark');
+    if (m) m.textContent = CM.buddy().emoji;
+  }
+
+  function renderPet(sayKey) {
+    if (!CM.pet.get().animal) { renderChoose(); return; }
     const found = CM.found.get();
     const totalSigns = Object.keys(CM.signs).length;
     const foundCount = Object.keys(found).filter(function (id) { return CM.signs[id]; }).length;
+    screen().innerHTML = petHtml(typeof sayKey === 'string' ? sayKey : undefined) +
+      '<p class="hero-sub pet-sub">見つけたサイン <b>' + foundCount + ' / ' + totalSigns + '</b>' +
+      '　<span class="pet-hint">正解するとごはんがもらえるよ（「もんだい」のタブ）</span></p>';
+    bindPet();
+  }
+
+  /* ---------- もんだいの画面（場面をえらぶ） ---------- */
+
+  function renderQuest() {
+    const found = CM.found.get();
     const list = Object.keys(CM.scenarios).map(function (id) { return CM.scenarios[id]; })
       .filter(function (s) { return s.ages && s.ages.indexOf(ui.age) >= 0; });
 
@@ -218,10 +289,7 @@
       '<p class="eyebrow">' + T.esc(cfg.ages[ui.age]) + ' むけ</p>' +
       '<h1>どうする？ を、安全にためそう</h1>' +
       '<p>あぶない目にあう場面を、自分で選んで進もう。あぶなくなる前に、ストップがかかるよ。</p>' +
-      '<p class="hero-sub">見つけたサイン <b>' + foundCount + ' / ' + totalSigns + '</b></p>' +
       '</section>';
-
-    html += petHtml();
 
     if (problems.length) {
       html += '<div class="dev-warn"><b>場面データに書き間違いがあります（開発用の表示）</b><ul>' +
@@ -247,10 +315,10 @@
     screen().querySelectorAll('.card').forEach(function (b) {
       b.addEventListener('click', function () { startScenario(b.dataset.scenario); });
     });
-    bindPet();
   }
 
   function startScenario(id) {
+    setTab('quest');
     ui.run = CM.engine.start(CM.scenarios[id], ui.age);
     ui.notice = '';
     showScene();
@@ -316,8 +384,8 @@
             const g = CM.pet.earn(1);
             if (g.got > 0) run.earned++;
             ui.notice = { cls: 'gain', text: g.got > 0
-              ? '🍙 ごはんをゲット！ ホームで ' + cfg.buddy.name + ' にあげよう。'
-              : '🍙 ごはんはいっぱい！ ホームで ' + cfg.buddy.name + ' にあげてね。' };
+              ? '🍙 ごはんをゲット！ 「ごはん」のタブであげよう。'
+              : '🍙 ごはんはいっぱい！ 「ごはん」のタブであげてね。' };
           }
           showScene();
         });
@@ -401,17 +469,18 @@
       '<div class="actions">' +
       '<button class="btn primary" id="toReview">復習テストへ</button>' +
       '<button class="btn" id="again">もういちど あそぶ</button>' +
-      '<button class="btn ghost" id="toHome">ホームへ</button></div>';
+      '<button class="btn ghost" id="toHome">もんだい一覧へ</button></div>';
     $('.stage').appendChild(box);
 
     $('#toReview').addEventListener('click', function () { startReview(run); });
     $('#again').addEventListener('click', function () { startScenario(run.scenario.id); });
-    $('#toHome').addEventListener('click', function () { ui.go('home'); });
+    $('#toHome').addEventListener('click', function () { ui.go('quest'); });
   }
 
   /* ---------- 復習テスト ---------- */
 
   function loadingReview() {
+    setTab('quest');
     screen().innerHTML = '<section class="review"><p class="loading">問題を作っているよ…</p></section>';
   }
 
@@ -419,7 +488,7 @@
   async function startReview(run) {
     loadingReview();
     const qs = await CM.review.make(run);
-    if (!qs.length) { ui.go('home'); return; }
+    if (!qs.length) { ui.go('quest'); return; }
     ui.rv = { age: run.age, scenarioId: run.scenario.id, source: 'ending', qs, i: 0, correct: 0, earned: 0, results: [] };
     renderQuestion();
   }
@@ -428,7 +497,7 @@
   async function startBath() {
     loadingReview();
     const qs = await CM.review.makeBath(ui.age);
-    if (!qs.length) { ui.go('home'); return; }
+    if (!qs.length) { ui.go('pet'); return; }
     ui.rv = { age: ui.age, scenarioId: null, source: 'bath', qs, i: 0, correct: 0, earned: 0, results: [] };
     renderQuestion();
   }
@@ -498,14 +567,14 @@
       }).join('') + '</div>' + buddySay('<p>' + T.html(say, rv.age) + '</p>') +
       '<div class="summary">' +
       '<div class="summary-row"><span>もらったごはん</span><b>🍙 × ' + rv.earned + '</b></div>' +
-      '<div class="summary-row"><span>' + T.esc(cfg.buddy.name) + 'のきれい</span><b>🫧 +' + bath.gain + '（いま ' + bath.clean + '）</b></div></div>' +
+      '<div class="summary-row"><span>' + T.esc(CM.buddy().name) + 'のきれい</span><b>🫧 +' + bath.gain + '（いま ' + bath.clean + '）</b></div></div>' +
       '<div class="actions">' +
-      '<button class="btn primary" id="rHome">🏠 ' + T.esc(cfg.buddy.name) + 'に会いに行く</button>' +
+      '<button class="btn primary" id="rHome">🏠 ' + T.esc(CM.buddy().name) + 'に会いに行く</button>' +
       (rv.scenarioId ? '<button class="btn" id="rAgain">もういちど あそぶ</button>' : '') +
       '<button class="btn ghost" id="rZukan">図鑑を見る</button></div></div></section>';
     if (rv.scenarioId) $('#rAgain').addEventListener('click', function () { startScenario(rv.scenarioId); });
     $('#rZukan').addEventListener('click', function () { ui.go('zukan'); });
-    $('#rHome').addEventListener('click', function () { ui.go('home'); });
+    $('#rHome').addEventListener('click', function () { ui.go('pet'); });
   }
 
   /* ---------- 図鑑 ---------- */

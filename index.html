@@ -12,7 +12,7 @@
 <body>
 
   <header class="top">
-    <button class="brand" data-go="home" aria-label="ホームへ">
+    <button class="brand" data-go="pet" aria-label="ごはんの画面へ">
       <span class="brand-mark" aria-hidden="true">🦉</span>
       <span class="brand-name">危機管理ゲーム（仮）</span>
     </button>
@@ -24,15 +24,17 @@
       </div>
       <label class="slow"><input type="checkbox" id="slow"> 制限時間なし</label>
     </div>
-
-    <nav class="nav" aria-label="メニュー">
-      <button data-go="home" class="active">ホーム</button>
-      <button data-go="zukan">図鑑</button>
-      <button data-go="records">きろく</button>
-    </nav>
   </header>
 
   <main id="screen" class="screen" aria-live="polite"></main>
+
+  <!-- 下のタブ（スマホで親指で押しやすい位置） -->
+  <nav class="tabbar" aria-label="メニュー">
+    <button data-go="pet" class="active"><span class="tab-icon" aria-hidden="true">🍙</span><span class="tab-name">ごはん</span></button>
+    <button data-go="quest"><span class="tab-icon" aria-hidden="true">🎮</span><span class="tab-name">もんだい</span></button>
+    <button data-go="zukan"><span class="tab-icon" aria-hidden="true">📖</span><span class="tab-name">図鑑</span></button>
+    <button data-go="records"><span class="tab-icon" aria-hidden="true">📊</span><span class="tab-name">きろく</span></button>
+  </nav>
 
   <!-- ストップ！の重ね表示（JSが中身を入れる） -->
   <div id="stop" class="stop" hidden></div>

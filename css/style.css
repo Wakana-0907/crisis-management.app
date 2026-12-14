@@ -65,13 +65,27 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .seg button[aria-pressed="true"] { background: var(--violet); font-weight: 700; }
 .slow { font-size: 14px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; }
 .slow input { width: 17px; height: 17px; accent-color: var(--teal); }
-.nav { display: flex; gap: 4px; }
-.nav button { padding: 5px 14px; border-radius: var(--blob-c); font-size: 15px; }
-.nav button:hover { background: var(--yellow); }
-.nav button.active { background: var(--yellow); font-weight: 700; }
+
+/* ---------- 下のタブ ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; justify-content: center; gap: 6px;
+  padding: 8px clamp(10px, 3vw, 24px) calc(8px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 2px solid var(--line);
+}
+.tabbar button {
+  flex: 1; max-width: 160px; display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 4px 6px 3px; border-radius: var(--blob-c); color: var(--ink-soft);
+  transition: background .15s;
+}
+.tabbar button:nth-child(even) { border-radius: var(--blob-a); }
+.tabbar button:hover { background: #FBF6E4; }
+.tab-icon { font-size: 24px; line-height: 1.3; }
+.tab-name { font-size: 12px; font-weight: 700; line-height: 1.4; }
+.tabbar button.active { background: var(--yellow); color: var(--ink); }
 
 /* ---------- 全体の幅 ---------- */
-.screen { max-width: 880px; margin: 0 auto; padding: clamp(18px, 4vw, 40px) clamp(14px, 3vw, 24px) 80px; }
+.screen { max-width: 880px; margin: 0 auto; padding: clamp(18px, 4vw, 40px) clamp(14px, 3vw, 24px) 120px; }
 
 /* ---------- ホーム ---------- */
 .hero { margin-bottom: 28px; }
@@ -136,7 +150,36 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .gauge.clean span { background: var(--sky); }
 .gauge.low span { background: var(--pink); }
 .pet-actions { margin-top: 12px; }
+.pet-sub { margin-top: -10px; }
+.pet-hint { font-size: 14px; }
 .stock { margin-left: 4px; font-weight: 500; }
+
+/* 動物をえらぶ */
+.choose h1 { font-size: clamp(24px, 4.4vw, 32px); line-height: 1.4; margin-bottom: 6px; }
+.animals { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin: 20px 0 10px; }
+.animal {
+  display: flex; flex-direction: column; align-items: center; padding: 12px 6px 8px;
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--blob-a);
+  transition: transform .15s, background .15s;
+}
+.animal:nth-child(even) { border-radius: var(--blob-b); }
+.animal:nth-child(3n) { border-radius: var(--blob-c); }
+.animal:hover { background: #FBF6E4; transform: translateY(-2px) rotate(-1deg); }
+.animal[aria-pressed="true"] { background: var(--yellow); border-color: #d9c94f; transform: rotate(1.5deg) scale(1.04); }
+.animal-emoji { font-size: 52px; line-height: 1.2; }
+.animal-img { width: 64px; height: 64px; object-fit: contain; }
+.animal-kind { font-size: 14px; font-weight: 700; }
+.name-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 6px; }
+.name-box[hidden] { display: none; }
+.name-box label { font-weight: 700; }
+.name-box input {
+  font: inherit; width: min(220px, 100%); padding: 6px 16px; color: var(--ink);
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--blob-c);
+}
+.name-box small { width: 100%; color: var(--ink-soft); font-size: 13px; }
+.choose-say { min-height: 1.9em; font-family: var(--font-story); font-size: 17px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:disabled:hover { background: var(--violet); }
 
 /* 元気をなくした状態（色がうすくなるだけ。こわい表現にはしない） */
 .pet[data-mood="weak"] .pet-body { filter: grayscale(.45) saturate(.7); }

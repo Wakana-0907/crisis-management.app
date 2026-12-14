@@ -6,8 +6,21 @@ window.CM = window.CM || {};
 CM.config = {
   title: '危機管理ゲーム（仮）',
 
-  // 相棒キャラ。image に 'assets/img/buddy.png' を入れると絵文字から差し替わる
+  // 相棒キャラ（動物をえらぶ前に使う、ふだんの姿）
   buddy: { name: 'ホー', emoji: '🦉', image: null },
+
+  // えらべる動物。image に 'assets/img/cat.png' を入れると絵文字から差し替わる
+  // 状態ごとに変えたいときは images: { happy, normal, weak, faint } も書ける
+  animals: [
+    { id: 'owl',     kind: 'ふくろう', name: 'ホー',   emoji: '🦉' },
+    { id: 'cat',     kind: 'ねこ',     name: 'ミケ',   emoji: '🐱' },
+    { id: 'dog',     kind: 'いぬ',     name: 'コロ',   emoji: '🐶' },
+    { id: 'rabbit',  kind: 'うさぎ',   name: 'ミミ',   emoji: '🐰' },
+    { id: 'bear',    kind: 'くま',     name: 'モコ',   emoji: '🐻' },
+    { id: 'penguin', kind: 'ぺんぎん', name: 'ペン',   emoji: '🐧' },
+    { id: 'fox',     kind: 'きつね',   name: 'コン',   emoji: '🦊' },
+    { id: 'panda',   kind: 'ぱんだ',   name: 'タオ',   emoji: '🐼' },
+  ],
 
   ages: { junior: '小中学生', senior: '高校生' },
 
@@ -22,7 +35,7 @@ CM.config = {
     mealGain: 25,         // ごはん1つで増える「まんぷく」
     bathMin: 20,          // おふろ（復習）で、全部まちがえても増える「きれい」
     maxStock: 12,         // もてるごはんの数
-    startHunger: 70, startClean: 70, startStock: 1,
+    startHunger: 80, startClean: 80, startStock: 1,
     mealsPerLevel: 5,     // ごはんを何個たべるとレベルアップか
     weakBelow: 30,        // どちらかがこれ未満だと「元気をなくす」
     happyAbove: 70,       // 両方がこれ以上だと「げんき」

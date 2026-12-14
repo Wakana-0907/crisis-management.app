@@ -14,7 +14,7 @@
 
   function fresh() {
     const now = Date.now();
-    return { hunger: C.startHunger, clean: C.startClean, stock: C.startStock, totalMeals: 0, updatedAt: now, bornAt: now };
+    return { animal: null, name: null, hunger: C.startHunger, clean: C.startClean, stock: C.startStock, totalMeals: 0, updatedAt: now, bornAt: now };
   }
 
   function load() { return Object.assign(fresh(), CM.store.get(KEY, null) || {}); }
@@ -41,7 +41,7 @@
     let low = null;
     if (Math.min(s.hunger, s.clean) < C.weakBelow) low = s.hunger <= s.clean ? 'hunger' : 'clean';
     return {
-      hunger, clean, stock: s.stock, totalMeals: s.totalMeals, bornAt: s.bornAt,
+      animal: s.animal, name: s.name || null, hunger, clean, stock: s.stock, totalMeals: s.totalMeals, bornAt: s.bornAt,
       level: levelOf(s.totalMeals),
       toNext: C.mealsPerLevel - (s.totalMeals % C.mealsPerLevel),
       mood, low,
@@ -56,9 +56,33 @@
     return out;
   }
 
+  // いまの相棒（えらんだ動物。まだなら config.buddy）。画面の吹き出しなどが使う
+  CM.buddy = function () {
+    const p = CM.pet.get();
+    const a = CM.config.animals.filter(function (x) { return x.id === p.animal; })[0];
+    if (!a) return CM.config.buddy;
+    const b = Object.assign({}, CM.config.buddy, { image: null }, a);
+    if (p.name) b.name = p.name;
+    return b;
+  };
+
   const pet = (CM.pet = {
     // 今のようす（保存はしない）
     get() { return view(decay(load(), Date.now())); },
+
+    // 最初にえらぶ動物（config.animals の id）。えらべるのは1回だけ
+    // name は子どもがつける名前（8文字まで。空なら動物ごとの名前）。きろくには残さない
+    choose(id, name) {
+      if (!CM.config.animals.some(function (a) { return a.id === id; })) return false;
+      const clean = String(name == null ? '' : name).replace(/[\r\n\t]/g, ' ').trim().slice(0, 8);
+      return edit(function (s) {
+        if (s.animal) return false;
+        s.animal = id;
+        s.name = clean || null;
+        CM.records.add({ type: 'pet', action: 'choose', animal: id });
+        return true;
+      });
+    },
 
     // ごはんをもらう（正解したとき）
     earn(n) {
