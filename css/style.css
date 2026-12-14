@@ -154,6 +154,20 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .pet-hint { font-size: 14px; }
 .stock { margin-left: 4px; font-weight: 500; }
 
+/* まちがえた問題 */
+.mistakes {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  margin-bottom: 22px; padding: 12px 20px;
+  background: color-mix(in srgb, var(--pink) 28%, white); border: 2px solid var(--pink);
+  border-radius: var(--blob-c);
+}
+.mistakes.none { background: #F6F2E9; border-color: var(--line); }
+.mistakes-icon { font-size: 30px; line-height: 1; }
+.mistakes-body { flex: 1; min-width: 12em; }
+.mistakes-title { font-weight: 700; font-size: 17px; line-height: 1.5; }
+.mistakes-title b { font-size: 1.15em; }
+.mistakes-sub { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+
 /* 動物をえらぶ */
 .choose h1 { font-size: clamp(24px, 4.4vw, 32px); line-height: 1.4; margin-bottom: 6px; }
 .animals { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin: 20px 0 10px; }

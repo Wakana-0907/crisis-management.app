@@ -109,10 +109,88 @@
     });
   }
 
-  // おふろ（見つけたサインぜんぶから。まちがえた回数が多いサインを先に）
+  // 遊んだ場面に出てきたサイン（ストップがかかっていなくてもよい）
+  function playedSigns() {
+    const set = new Set();
+    CM.records.list().forEach(function (r) {
+      if (r.type !== 'decision') return;
+      const sc = CM.scenarios[r.scenarioId] && CM.scenarios[r.scenarioId].scenes[r.sceneId];
+      if (!sc) return;
+      (sc.choices || []).forEach(function (c) { if (c.sign) set.add(c.sign); });
+      if (sc.onTimeout && sc.onTimeout.sign) set.add(sc.onTimeout.sign);
+    });
+    return Array.from(set);
+  }
+
+  // おふろで出せるサイン = 遊んだ場面に出たサイン + 図鑑で見つけたサイン
+  function bathSigns() {
+    const all = new Set(playedSigns().concat(Object.keys(CM.found.get())));
+    return Array.from(all).filter(function (id) { return CM.signs[id]; });
+  }
+
+  // ---- まちがえた問題 ----
+  // きろくから「いま、まちがえたままの問題」を探す
+  //   場面での選択：危ない選択・時間切れで×。あとで「1回目から」安全に選べたら○（やりなおしでの正解は数えない）
+  //   復習テスト  ：まちがえたら×、あとで正解したら○（例題と問題文ごと）
+  function keyOf(r) {
+    if (r.key) return r.key;
+    if (r.type === 'decision') return 'd:' + r.scenarioId + ':' + r.sceneId;
+    if (r.type === 'review' && r.example != null) return 'r:' + r.sign + ':' + r.example + ':' + r.variant;
+    return null;
+  }
+
+  function mistakeQuestion(rec, age) {
+    const key = keyOf(rec);
+    if (key.indexOf('d:') === 0) {
+      const sc = CM.scenarios[rec.scenarioId];
+      const scene = sc && sc.ages && sc.ages.indexOf(age) >= 0 && sc.scenes[rec.sceneId];
+      if (!scene || !scene.choices) return null;
+      const bad = scene.choices.filter(function (c) { return c.danger && c.sign; })[0];
+      const sign = rec.sign || (bad && bad.sign);
+      if (!sign || !CM.signs[sign]) return null;
+      return {
+        sign, key,
+        situation: P(scene.narration, age),
+        options: scene.choices.map(function (c) { return { text: P(c.text, age), ok: !c.danger }; }),
+        explain: P(CM.signs[sign].desc, age),
+      };
+    }
+    const def = CM.signs[rec.sign];
+    const ex = def && (def.examples || [])[rec.example];
+    if (!ex || variantsOf(ex).length <= rec.variant) return null;
+    if (ex.ages && ex.ages.indexOf(age) < 0) return null;
+    const q = fromExample(rec.sign, ex, rec.example, rec.variant, age);
+    q.key = key;
+    return q;
+  }
+
+  // まちがえたままの問題（新しい順）
+  function mistakes(age) {
+    const status = {};
+    CM.records.list().forEach(function (r) {
+      if (r.age !== age || (r.type !== 'decision' && r.type !== 'review')) return;
+      const k = keyOf(r);
+      if (!k) return;
+      if (r.type === 'decision') {
+        if (r.danger || r.timedOut) status[k] = { wrong: true, rec: r };
+        else if (r.attempt === 1) status[k] = { wrong: false, rec: r };
+      } else {
+        status[k] = { wrong: r.correct === false, rec: r };
+      }
+    });
+    return Object.keys(status)
+      .filter(function (k) { return status[k].wrong; })
+      .sort(function (a, b) { return status[b].rec.ts - status[a].rec.ts; })
+      .map(function (k) { return mistakeQuestion(Object.assign({}, status[k].rec, { key: k }), age); })
+      .filter(Boolean);
+  }
+
+  function makeMistakes(age) { return mistakes(age).slice(0, 5); }
+
+  // おふろ（まちがえた回数が多いサインを先に）
   function makeBath(age) {
     const records = CM.records.list();
-    const found = Object.keys(CM.found.get()).filter(function (id) { return CM.signs[id]; });
+    const found = bathSigns();
     const count = function (id) {
       return records.filter(function (r) { return r.type === 'decision' && r.danger && r.sign === id; }).length;
     };
@@ -129,5 +207,5 @@
     });
   }
 
-  CM.review = { make, makeBath, ruleBased };
+  CM.review = { make, makeBath, bathSigns, mistakes, makeMistakes, ruleBased };
 })();

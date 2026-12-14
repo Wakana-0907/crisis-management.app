@@ -145,7 +145,7 @@
     faint:  { junior: 'ちからが出《で》ない…。ごはんをたべたら、元気《げんき》になるよ。', senior: '力が出ない…。ごはんを食べたら、元気になるよ。' },
     noStock:{ junior: 'もんだいに正解《せいかい》すると、ごはんがもらえるよ。', senior: '問題に正解すると、ごはんがもらえるよ。' },
     hello:  { junior: 'はじめまして！ これから、よろしくね。', senior: 'はじめまして！ これから、よろしくね。' },
-    noSign: { junior: 'まだ見《み》つけたサインがないよ。まずは、おはなしをあそんでみよう。', senior: 'まだ見つけたサインがないよ。まずは、場面を遊んでみよう。' },
+    noSign: { junior: 'まだ問題《もんだい》を解《と》いていないよ。まずは「もんだい」のタブで、あそんでみよう。', senior: 'まだ問題を解いていないよ。まずは「もんだい」のタブで、遊んでみよう。' },
     eat:    { junior: 'もぐもぐ…おいしい！', senior: 'もぐもぐ…おいしい！' },
     levelUp:{ junior: 'もぐもぐ…おいしい！ レベルアップしたよ！', senior: 'もぐもぐ…おいしい！ レベルアップしたよ！' },
     full:   { junior: 'おなかいっぱいだよ。ちょっとあとで、もらうね。', senior: 'おなかいっぱいだよ。あとでもらうね。' },
@@ -166,10 +166,8 @@
       '<span style="width:' + value + '%"></span></div></div>';
   }
 
-  function hasFoundSign() {
-    const f = CM.found.get();
-    return Object.keys(f).some(function (id) { return CM.signs[id]; });
-  }
+  // おふろは、問題を1つでも解いていれば入れる（ストップがかかっていなくてもよい）
+  function canBathe() { return CM.review.bathSigns().length > 0; }
 
   // sayKey: 吹き出しに出す言葉（なければ、今のようすから選ぶ）
   function petHtml(sayKey) {
@@ -208,7 +206,7 @@
       $('#feed').focus();
     });
     $('#bath').addEventListener('click', function () {
-      if (!hasFoundSign()) { mountPet('noSign'); $('#bath').focus(); return; }
+      if (!canBathe()) { mountPet('noSign'); $('#bath').focus(); return; }
       startBath();
     });
   }
@@ -291,6 +289,8 @@
       '<p>あぶない目にあう場面を、自分で選んで進もう。あぶなくなる前に、ストップがかかるよ。</p>' +
       '</section>';
 
+    html += mistakesHtml();
+
     if (problems.length) {
       html += '<div class="dev-warn"><b>場面データに書き間違いがあります（開発用の表示）</b><ul>' +
         problems.map(function (p) { return '<li>' + T.esc(p) + '</li>'; }).join('') + '</ul></div>';
@@ -315,6 +315,17 @@
     screen().querySelectorAll('.card').forEach(function (b) {
       b.addEventListener('click', function () { startScenario(b.dataset.scenario); });
     });
+    const mb = $('#mistakes');
+    if (mb) mb.addEventListener('click', startMistakes);
+  }
+
+  // もんだいのタブ：まちがえた問題
+  function mistakesHtml() {
+    const n = CM.review.mistakes(ui.age).length;
+    return '<section class="mistakes' + (n ? '' : ' none') + '"><span class="mistakes-icon" aria-hidden="true">📝</span>' +
+      '<div class="mistakes-body"><p class="mistakes-title">まちがえた問題 <b>' + n + '</b></p>' +
+      '<p class="mistakes-sub">' + (n ? 'もういちど解いて、わかるようになったか たしかめよう。' : 'いまは、まちがえたままの問題はないよ。') + '</p></div>' +
+      (n ? '<button class="btn primary" id="mistakes">やりなおす</button>' : '') + '</section>';
   }
 
   function startScenario(id) {
@@ -493,6 +504,15 @@
     renderQuestion();
   }
 
+  // もんだいのタブの「まちがえた問題」から
+  async function startMistakes() {
+    loadingReview();
+    const qs = CM.review.makeMistakes(ui.age);
+    if (!qs.length) { ui.go('quest'); return; }
+    ui.rv = { age: ui.age, scenarioId: null, source: 'mistake', qs, i: 0, correct: 0, earned: 0, results: [] };
+    renderQuestion();
+  }
+
   // ホームの「おふろ」から。見つけたサインぜんぶが対象
   async function startBath() {
     loadingReview();
@@ -508,7 +528,7 @@
     const age = rv.age;
     screen().innerHTML =
       '<section class="review"><div class="q-card">' +
-      '<p class="q-progress">' + (rv.source === 'bath' ? '🛁 おふろ ' : '復習テスト ') + (rv.i + 1) + ' / ' + rv.qs.length + '</p>' +
+      '<p class="q-progress">' + (rv.source === 'bath' ? '🛁 おふろ ' : rv.source === 'mistake' ? '📝 まちがえた問題 ' : '復習テスト ') + (rv.i + 1) + ' / ' + rv.qs.length + '</p>' +
       '<p class="q-situation">' + T.html(q.situation, age) + '</p>' +
       '<p class="prompt">どうする？</p><div class="choices"></div><div class="feedback"></div></div></section>';
 
@@ -531,7 +551,7 @@
         rv.results.push({ sign: q.sign, ok });
         CM.records.add({
           type: 'review', scenarioId: rv.scenarioId, source: rv.source, age, sign: q.sign || null,
-          example: q.example == null ? null : q.example, variant: q.variant == null ? null : q.variant,
+          key: q.key || undefined, example: q.example == null ? null : q.example, variant: q.variant == null ? null : q.variant,
           correct: ok, ms: Math.round(performance.now() - start),
         });
         box.querySelectorAll('.choice').forEach(function (c) { c.disabled = true; });
@@ -555,7 +575,7 @@
 
   function renderReviewResult() {
     const rv = ui.rv;
-    const bath = CM.pet.bathe(rv.correct, rv.qs.length);
+    const bath = rv.source === 'mistake' ? null : CM.pet.bathe(rv.correct, rv.qs.length);
     const all = rv.correct === rv.qs.length;
     const say = all ? '全部せいかい！ ちゃんと「あぶないサイン」に気づけているよ。'
       : 'まちがえたところは、図鑑で見かえせるよ。もう一度あそぶと、きっと気づけるようになる。';
@@ -567,11 +587,13 @@
       }).join('') + '</div>' + buddySay('<p>' + T.html(say, rv.age) + '</p>') +
       '<div class="summary">' +
       '<div class="summary-row"><span>もらったごはん</span><b>🍙 × ' + rv.earned + '</b></div>' +
-      '<div class="summary-row"><span>' + T.esc(CM.buddy().name) + 'のきれい</span><b>🫧 +' + bath.gain + '（いま ' + bath.clean + '）</b></div></div>' +
+      (bath ? '<div class="summary-row"><span>' + T.esc(CM.buddy().name) + 'のきれい</span><b>🫧 +' + bath.gain + '（いま ' + bath.clean + '）</b></div>' : '') + '</div>' +
       '<div class="actions">' +
       '<button class="btn primary" id="rHome">🏠 ' + T.esc(CM.buddy().name) + 'に会いに行く</button>' +
       (rv.scenarioId ? '<button class="btn" id="rAgain">もういちど あそぶ</button>' : '') +
+      (rv.source === 'mistake' ? '<button class="btn" id="rQuest">もんだいへ</button>' : '') +
       '<button class="btn ghost" id="rZukan">図鑑を見る</button></div></div></section>';
+    if (rv.source === 'mistake') $('#rQuest').addEventListener('click', function () { ui.go('quest'); });
     if (rv.scenarioId) $('#rAgain').addEventListener('click', function () { startScenario(rv.scenarioId); });
     $('#rZukan').addEventListener('click', function () { ui.go('zukan'); });
     $('#rHome').addEventListener('click', function () { ui.go('pet'); });
@@ -632,7 +654,7 @@
       '<div><b>' + dec.filter(function (r) { return r.danger; }).length + '</b><span>ひっかかった回数</span></div></div>' +
       '<table><thead><tr><th>サイン</th><th>ひっかかった</th><th>復習で正解</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="actions">' +
-      '<button class="btn" id="export">きろくをJSONで保存</button>' +
+      '<button class="btn" id="export">きろくを保存</button>' +
       '<button class="btn ghost" id="wipe">きろくを消す</button></div></section>';
 
     $('#export').addEventListener('click', function () {
