@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>危機管理ゲーム（仮）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="top">
+    <button class="brand" data-go="home" aria-label="ホームへ">
+      <span class="brand-mark" aria-hidden="true">🦉</span>
+      <span class="brand-name">危機管理ゲーム（仮）</span>
+    </button>
+
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="年齢">
+        <button data-age="junior" aria-pressed="true">小中学生</button>
+        <button data-age="senior" aria-pressed="false">高校生</button>
+      </div>
+      <label class="slow"><input type="checkbox" id="slow"> 制限時間なし</label>
+    </div>
+
+    <nav class="nav" aria-label="メニュー">
+      <button data-go="home" class="active">ホーム</button>
+      <button data-go="zukan">図鑑</button>
+      <button data-go="records">きろく</button>
+    </nav>
+  </header>
+
+  <main id="screen" class="screen" aria-live="polite"></main>
+
+  <!-- ストップ！の重ね表示（JSが中身を入れる） -->
+  <div id="stop" class="stop" hidden></div>
+
+  <noscript>このゲームは JavaScript を使います。ブラウザの設定で、JavaScript を有効にしてください。</noscript>
+
+  <!-- 読み込み順：設定 → 保存 → 文章 → 流れ → 復習 → 画面 → データ → 起動 -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/text.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/ui.js"></script>
+
+  <script src="data/signs.js"></script>
+  <!-- 場面を追加したら、ここに1行足す -->
+  <script src="data/scenarios/sns-01.js"></script>
+  <script src="data/scenarios/traffic-01.js"></script>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
