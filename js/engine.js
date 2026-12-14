@@ -23,6 +23,8 @@
       pendingSign: null,     // 危ない選択で見つけたサイン
       stops: 0,
       missed: [],            // ひっかかったサイン
+      correctScenes: [],     // 正解した場面（ごはんは1場面につき1回）
+      earned: 0,             // この回でもらったごはん
       finished: false,
     };
   };
@@ -48,9 +50,13 @@
       type: 'decision', sceneId: run.sceneId, choiceIndex: index,
       danger: !!choice.danger, sign: choice.sign || null, timedOut: false, ms,
     });
+    const correct = !choice.danger;
+    const firstCorrect = correct && run.correctScenes.indexOf(run.sceneId) < 0;
+    if (firstCorrect) run.correctScenes.push(run.sceneId);
     run.decisionScene = run.sceneId;
     run.pendingSign = choice.danger ? (choice.sign || null) : null;
     go(run, choice.next);
+    return { correct, firstCorrect };   // firstCorrect のときだけ、ごはんがもらえる
   };
 
   // 制限時間が切れた。onTimeout があればそこへ、無ければ同じ場面をやりなおし

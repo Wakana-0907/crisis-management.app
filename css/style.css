@@ -107,6 +107,45 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 }
 .dev-warn ul { padding-left: 20px; }
 
+/* ---------- 育てるキャラ ---------- */
+.pet {
+  display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; align-items: start;
+  margin-bottom: 26px; padding: 18px clamp(14px, 3vw, 24px);
+  background: color-mix(in srgb, var(--yellow) 45%, white); border: 2px solid #eadf8f;
+  border-radius: var(--blob-b);
+}
+.pet-face {
+  position: relative; width: 112px; height: 112px; display: grid; place-items: center;
+  background: var(--card); border: 2px solid var(--line);
+  border-radius: 52% 48% 50% 50% / 48% 52% 48% 52%;
+}
+.pet-emoji { font-size: 68px; line-height: 1; }
+.pet-img { width: 88px; height: 88px; }
+.pet-body { display: grid; place-items: center; transition: filter .3s; }
+.pet-mark { position: absolute; right: -4px; top: -6px; font-size: 26px; line-height: 1; }
+.pet-name { font-weight: 700; font-size: 18px; line-height: 1.5; }
+.pet-lv { margin-left: 6px; padding: 0 10px; font-size: 13px; background: var(--violet); border-radius: var(--blob-c); }
+.pet-next { margin-left: 10px; font-size: 12px; font-weight: 500; color: var(--ink-soft); }
+.pet-say { margin: 2px 0 8px; font-family: var(--font-story); font-size: 17px; line-height: 1.9; }
+.gauges { display: grid; gap: 6px; }
+.gauge-row { display: flex; align-items: center; gap: 10px; }
+.gauge-label { width: 6.2em; font-size: 14px; font-weight: 700; flex: none; }
+.gauge { flex: 1; height: 14px; background: #EFE9DD; border-radius: 999px; overflow: hidden; }
+.gauge span { display: block; height: 100%; border-radius: 999px; transition: width .5s; }
+.gauge.hunger span { background: var(--peach); }
+.gauge.clean span { background: var(--sky); }
+.gauge.low span { background: var(--pink); }
+.pet-actions { margin-top: 12px; }
+.stock { margin-left: 4px; font-weight: 500; }
+
+/* 元気をなくした状態（色がうすくなるだけ。こわい表現にはしない） */
+.pet[data-mood="weak"] .pet-body { filter: grayscale(.45) saturate(.7); }
+.pet[data-mood="faint"] .pet-body { filter: grayscale(.7) saturate(.5); transform: rotate(-9deg); }
+.pet[data-mood="weak"] { background: color-mix(in srgb, var(--blue) 25%, white); border-color: var(--blue); }
+.pet[data-mood="faint"] { background: color-mix(in srgb, var(--lavender) 28%, white); border-color: var(--lavender); }
+
+.notice.gain { background: var(--green); color: var(--ink-green); }
+
 /* ---------- プレイ画面 ---------- */
 .picture {
   position: relative; aspect-ratio: 16 / 9; width: 100%;
@@ -252,11 +291,20 @@ th { background: #F4EFE6; font-size: 13px; color: var(--ink-soft); }
   .stamp { animation: stamp .4s cubic-bezier(.2, 1.4, .4, 1) both; }
   .timer-bar { transition: background .3s; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .pet[data-mood="happy"] .pet-body { animation: bob 2.4s ease-in-out infinite; }
+  .pet.munch .pet-body { animation: munch .6s ease 1; }
+}
+@keyframes bob { 50% { transform: translateY(-5px); } }
+@keyframes munch { 25% { transform: scale(1.12, .9); } 50% { transform: scale(.94, 1.08); } 75% { transform: scale(1.08, .94); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes stamp { from { opacity: 0; transform: scale(1.7) rotate(-9deg); } to { opacity: 1; transform: rotate(-3deg); } }
 
 @media (max-width: 560px) {
+  .pet { grid-template-columns: 1fr; justify-items: start; }
+  .pet-face { width: 88px; height: 88px; }
+  .pet-emoji { font-size: 52px; }
   .ctrl { margin-left: 0; }
   .buddy { gap: 8px; }
   .bubble { padding: 8px 14px; }

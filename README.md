@@ -19,6 +19,7 @@ js/
   text.js                ← ふりがな・年齢の出し分け
   engine.js              ← ゲームの流れ（選ぶ → ストップ → 巻き戻し）と、書き間違いチェック
   review.js              ← 復習テストを作る（AI担当が差し替える場所）
+  pet.js                 ← 育てるキャラ（ごはん・まんぷく・きれい・レベル）
   ui.js                  ← 画面
   main.js                ← 起動
 data/
@@ -35,6 +36,17 @@ assets/img/              ← 場面の画像を入れる
 4. 安全な選択 → 次の場面へ。最後まで行くとエンディング
 5. 復習テスト（ひっかかったサインを優先して出題）
 6. 見つけたサインが図鑑にたまる
+
+### キャラを育てる（ホーム画面）
+
+- 安全な選択肢を選ぶと、**ごはん**がもらえる（同じ場面では1回の挑戦につき1個。やりなおしでもOK）
+- ホームで **ごはんをあげる** と「まんぷく」が増える。ごはんを5個たべるとレベルアップ
+- **おふろ = 復習テスト**。見つけたサインの問題が出て、正解するとごはん、終わると「きれい」が増える（全部まちがえても少しは増える）
+- 「まんぷく」「きれい」は、**時間がたつと減る**（アプリを開いたときにまとめて計算）
+- どちらかが減りすぎると、ホーは**元気をなくす**（色がうすくなるだけ。**死なない**。ごはんとおふろで元気になる）
+- まちがえても、ゲージは減らない
+- 数字は `js/config.js` の `pet` で変えられる。画像は `pet.images` に状態ごと（happy / normal / weak / faint）に指定できる
+- デモ用：ブラウザのコンソールで `CM.pet.fastForward(24)`（24時間たったことにする）→ 再読み込み。`CM.pet.reset()` で最初から
 
 ## 場面の追加方法
 
@@ -89,7 +101,7 @@ CM.register({
 | --- | --- |
 | `image` / `emoji` / `bg` | 絵 / 絵が無いとき出す絵文字 / 背景色 |
 | `narration` | ナレーション。`\n` で改行 |
-| `choices` | 選択肢。`text`・`next`、危ない選択肢は `danger: true` と `sign` が必要 |
+| `choices` | 選択肢（**2〜4個**。危ない選択肢は何個あってもよい）。`text`・`next`、危ない選択肢は `danger: true` と `sign` が必要 |
 | `timeLimit` / `onTimeout` | 制限時間（秒）/ 時間切れ先 `{ next, sign }` |
 | `stop` | ストップ！の場面。`explain` が必須。`sign`・`delay`（ms）も書ける |
 | `rewindTo` | 巻き戻し先の場面（省略すると直前に選んだ場面） |
@@ -117,6 +129,8 @@ CM.register({
 },
 ```
 
+`situation` のかわりに `situations: ['文1', '文2', '文3']` と書くと、**選択肢は同じまま、問題文だけ**を出し分けます。前回出したものと同じ（例題・問題文）は、ほかにあれば避けます。何番目が出たかは、きろくの `example` / `variant` に残ります。選択肢は、どの問題文にも合う書き方にしてください（例：「車にのる」より「ついていく」）。
+
 ## 画像の入れ方
 
 `assets/img/` に置いて、場面の `image: 'assets/img/ファイル名.png'` と書くだけです。
@@ -129,10 +143,11 @@ CM.register({
 
 ```js
 CM.hooks.makeReview = async function (ctx) {
-  // ctx.scenario     : 遊んだ場面
+  // ctx.scenario     : 遊んだ場面（ホームの「おふろ」から来たときは null）
+  // ctx.bath         : おふろ（見つけたサインぜんぶが対象）なら true
   // ctx.age          : 'junior' か 'senior'
   // ctx.missedSigns  : ひっかかったサインの id（先頭ほど先に出したい）
-  // ctx.metSigns     : その場面に出てくるサインの id
+  // ctx.metSigns     : その場面に出てくるサインの id（おふろのときは、見つけたサインの id）
   // ctx.records      : これまでの全きろく
   // 返す形:
   return [
@@ -154,8 +169,9 @@ CM.hooks.makeReview = async function (ctx) {
 | --- | --- |
 | `decision` | `scenarioId` `sceneId` `age` `attempt` `choiceIndex` `danger` `sign` `timedOut` `ms`（選ぶまでの時間） |
 | `stop` | `scenarioId` `sceneId` `age` `attempt` `sign` |
-| `review` | `scenarioId` `age` `sign` `correct` `ms` |
+| `review` | `scenarioId`（おふろのときは `null`） `source`（`ending` か `bath`） `age` `sign` `example`（例題の番号） `variant`（問題文の番号） `correct` `ms` |
 | `finish` | `scenarioId` `age` `stops` `signs` `result` |
+| `pet` | `action`：`earn`（ごはんをもらった `n`）/ `feed`（あげた `hunger`）/ `bath`（`correct` `total` `gain`） |
 
 どれにも `ts`（時刻）が付きます。名前や端末の情報は保存していません。
 

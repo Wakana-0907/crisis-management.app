@@ -15,7 +15,7 @@
     clock: null,     // 選ぶまでにかかった時間
     countdown: null, // 制限時間バー
     autoStop: null,  // ストップ！を出すタイマー
-    notice: '',
+    notice: '',      // 文字、または { text, cls }
     rv: null,        // 復習テストの状態
   });
 
@@ -122,6 +122,84 @@
     ui.go('home');
   };
 
+  /* ---------- 育てるキャラ ---------- */
+
+  const MOOD_MARK = { happy: '✨', normal: '', weak: '💧', faint: '💤' };
+
+  const SAY = {
+    happy:  { junior: 'げんきいっぱい！ いつもありがとう。', senior: '元気いっぱい！ いつもありがとう。' },
+    normal: { junior: 'こんにちは！ きょうもいっしょにがんばろう。', senior: 'こんにちは。今日も一緒にがんばろう。' },
+    hunger: { junior: 'おなかがすいたなあ…。ごはんがほしいよ。', senior: 'おなかがすいたなあ…。ごはんがほしいよ。' },
+    clean:  { junior: 'ちょっとよごれちゃった。おふろに入《はい》りたいな。', senior: '少しよごれちゃった。おふろに入りたいな。' },
+    faint:  { junior: 'ちからが出《で》ない…。ごはんをたべたら、元気《げんき》になるよ。', senior: '力が出ない…。ごはんを食べたら、元気になるよ。' },
+    noStock:{ junior: 'もんだいに正解《せいかい》すると、ごはんがもらえるよ。', senior: '問題に正解すると、ごはんがもらえるよ。' },
+    noSign: { junior: 'まだ見《み》つけたサインがないよ。まずは、おはなしをあそんでみよう。', senior: 'まだ見つけたサインがないよ。まずは、場面を遊んでみよう。' },
+    eat:    { junior: 'もぐもぐ…おいしい！', senior: 'もぐもぐ…おいしい！' },
+    levelUp:{ junior: 'もぐもぐ…おいしい！ レベルアップしたよ！', senior: 'もぐもぐ…おいしい！ レベルアップしたよ！' },
+    full:   { junior: 'おなかいっぱいだよ。ちょっとあとで、もらうね。', senior: 'おなかいっぱいだよ。あとでもらうね。' },
+  };
+
+  function petFace(mood) {
+    const img = (cfg.pet.images && cfg.pet.images[mood]) || cfg.buddy.image;
+    return img
+      ? '<img class="buddy-img pet-img" src="' + T.esc(img) + '" alt="">'
+      : '<span class="pet-emoji" aria-hidden="true">' + cfg.buddy.emoji + '</span>';
+  }
+
+  function gauge(label, icon, value, cls) {
+    const low = value < cfg.pet.weakBelow ? ' low' : '';
+    return '<div class="gauge-row"><span class="gauge-label">' + icon + ' ' + label + '</span>' +
+      '<div class="gauge ' + cls + low + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + value + '">' +
+      '<span style="width:' + value + '%"></span></div></div>';
+  }
+
+  function hasFoundSign() {
+    const f = CM.found.get();
+    return Object.keys(f).some(function (id) { return CM.signs[id]; });
+  }
+
+  // sayKey: 吹き出しに出す言葉（なければ、今のようすから選ぶ）
+  function petHtml(sayKey) {
+    const p = CM.pet.get();
+    const key = sayKey || (p.mood === 'faint' ? 'faint' : p.low ? p.low : p.stock === 0 && p.hunger < 70 ? 'noStock' : p.mood);
+    return '<section class="pet" data-mood="' + p.mood + '" aria-label="' + T.esc(cfg.buddy.name) + 'のようす">' +
+      '<div class="pet-face"><span class="pet-body">' + petFace(p.mood) + '</span>' +
+      (MOOD_MARK[p.mood] ? '<span class="pet-mark" aria-hidden="true">' + MOOD_MARK[p.mood] + '</span>' : '') + '</div>' +
+      '<div class="pet-main">' +
+      '<p class="pet-name">' + T.esc(cfg.buddy.name) + ' <span class="pet-lv">Lv.' + p.level + '</span>' +
+      '<span class="pet-next">つぎのレベルまで ごはん' + p.toNext + 'こ</span></p>' +
+      '<p class="pet-say">' + T.html(SAY[key], ui.age) + '</p>' +
+      '<div class="gauges">' + gauge('まんぷく', '🍙', p.hunger, 'hunger') + gauge('きれい', '🫧', p.clean, 'clean') + '</div>' +
+      '<div class="actions pet-actions">' +
+      '<button class="btn primary" id="feed">🍙 ごはんをあげる <span class="stock">× ' + p.stock + '</span></button>' +
+      '<button class="btn" id="bath">🛁 おふろ（復習テスト）</button></div>' +
+      '</div></section>';
+  }
+
+  function mountPet(sayKey, munch) {
+    const box = $('.pet');
+    if (!box) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = petHtml(sayKey);
+    const next = wrap.firstElementChild;
+    if (munch) next.classList.add('munch');
+    box.replaceWith(next);
+    bindPet();
+  }
+
+  function bindPet() {
+    $('#feed').addEventListener('click', function () {
+      const r = CM.pet.feed();
+      if (!r.ok) { mountPet(r.reason === 'stock' ? 'noStock' : 'full'); $('#feed').focus(); return; }
+      mountPet(r.levelUp ? 'levelUp' : 'eat', true);
+      $('#feed').focus();
+    });
+    $('#bath').addEventListener('click', function () {
+      if (!hasFoundSign()) { mountPet('noSign'); $('#bath').focus(); return; }
+      startBath();
+    });
+  }
+
   /* ---------- ホーム ---------- */
 
   function renderHome() {
@@ -142,6 +220,8 @@
       '<p>あぶない目にあう場面を、自分で選んで進もう。あぶなくなる前に、ストップがかかるよ。</p>' +
       '<p class="hero-sub">見つけたサイン <b>' + foundCount + ' / ' + totalSigns + '</b></p>' +
       '</section>';
+
+    html += petHtml();
 
     if (problems.length) {
       html += '<div class="dev-warn"><b>場面データに書き間違いがあります（開発用の表示）</b><ul>' +
@@ -167,6 +247,7 @@
     screen().querySelectorAll('.card').forEach(function (b) {
       b.addEventListener('click', function () { startScenario(b.dataset.scenario); });
     });
+    bindPet();
   }
 
   function startScenario(id) {
@@ -199,7 +280,11 @@
 
     let html = '<section class="stage">' + pictureHtml(scene, run) +
       '<div class="narration"><p>' + T.html(scene.narration, age) + '</p></div>';
-    if (ui.notice) { html += '<p class="notice">' + T.esc(ui.notice) + '</p>'; ui.notice = ''; }
+    if (ui.notice) {
+      const n = typeof ui.notice === 'string' ? { text: ui.notice, cls: '' } : ui.notice;
+      html += '<p class="notice ' + T.esc(n.cls) + '">' + T.esc(n.text) + '</p>';
+      ui.notice = '';
+    }
 
     const slow = CM.settings.get().slow;
     const limit = scene.timeLimit != null ? scene.timeLimit : cfg.defaultTimeLimit;
@@ -226,7 +311,14 @@
           locked = true;
           const ms = elapsed();
           stopTimers();
-          CM.engine.answer(run, i, ms);
+          const r = CM.engine.answer(run, i, ms);
+          if (r.firstCorrect) {
+            const g = CM.pet.earn(1);
+            if (g.got > 0) run.earned++;
+            ui.notice = { cls: 'gain', text: g.got > 0
+              ? '🍙 ごはんをゲット！ ホームで ' + cfg.buddy.name + ' にあげよう。'
+              : '🍙 ごはんはいっぱい！ ホームで ' + cfg.buddy.name + ' にあげてね。' };
+          }
           showScene();
         });
         box.appendChild(b);
@@ -295,13 +387,16 @@
       ? '<div class="summary-row"><span>ストップがかかったサイン</span><div>' + run.missed.map(signChip).join('') + '</div></div>'
       : '';
 
+    const meals = run.earned > 0
+      ? '<div class="summary-row"><span>もらったごはん</span><b>🍙 × ' + run.earned + '</b></div>' : '';
+
     const box = document.createElement('div');
     box.className = 'ending';
     box.innerHTML =
       '<div class="stamp">' + T.html(title, run.age) + '</div>' +
       '<p class="end-msg">' + T.html(end.message, run.age) + '</p>' +
       '<div class="summary">' +
-      '<div class="summary-row"><span>ストップがかかった回数</span><b>' + run.stops + ' 回</b></div>' + missed + '</div>' +
+      '<div class="summary-row"><span>ストップがかかった回数</span><b>' + run.stops + ' 回</b></div>' + missed + meals + '</div>' +
       buddySay('<p>' + T.html(say, run.age) + '</p>') +
       '<div class="actions">' +
       '<button class="btn primary" id="toReview">復習テストへ</button>' +
@@ -316,21 +411,35 @@
 
   /* ---------- 復習テスト ---------- */
 
-  async function startReview(run) {
+  function loadingReview() {
     screen().innerHTML = '<section class="review"><p class="loading">問題を作っているよ…</p></section>';
+  }
+
+  // クリアしたあとの復習
+  async function startReview(run) {
+    loadingReview();
     const qs = await CM.review.make(run);
     if (!qs.length) { ui.go('home'); return; }
-    ui.rv = { run, qs, i: 0, correct: 0, results: [] };
+    ui.rv = { age: run.age, scenarioId: run.scenario.id, source: 'ending', qs, i: 0, correct: 0, earned: 0, results: [] };
+    renderQuestion();
+  }
+
+  // ホームの「おふろ」から。見つけたサインぜんぶが対象
+  async function startBath() {
+    loadingReview();
+    const qs = await CM.review.makeBath(ui.age);
+    if (!qs.length) { ui.go('home'); return; }
+    ui.rv = { age: ui.age, scenarioId: null, source: 'bath', qs, i: 0, correct: 0, earned: 0, results: [] };
     renderQuestion();
   }
 
   function renderQuestion() {
     const rv = ui.rv;
     const q = rv.qs[rv.i];
-    const age = rv.run.age;
+    const age = rv.age;
     screen().innerHTML =
       '<section class="review"><div class="q-card">' +
-      '<p class="q-progress">復習テスト ' + (rv.i + 1) + ' / ' + rv.qs.length + '</p>' +
+      '<p class="q-progress">' + (rv.source === 'bath' ? '🛁 おふろ ' : '復習テスト ') + (rv.i + 1) + ' / ' + rv.qs.length + '</p>' +
       '<p class="q-situation">' + T.html(q.situation, age) + '</p>' +
       '<p class="prompt">どうする？</p><div class="choices"></div><div class="feedback"></div></div></section>';
 
@@ -346,10 +455,14 @@
         if (answered) return;
         answered = true;
         const ok = !!o.ok;
-        if (ok) rv.correct++;
+        if (ok) {
+          rv.correct++;
+          rv.earned += CM.pet.earn(1).got;
+        }
         rv.results.push({ sign: q.sign, ok });
         CM.records.add({
-          type: 'review', scenarioId: rv.run.scenario.id, age, sign: q.sign || null,
+          type: 'review', scenarioId: rv.scenarioId, source: rv.source, age, sign: q.sign || null,
+          example: q.example == null ? null : q.example, variant: q.variant == null ? null : q.variant,
           correct: ok, ms: Math.round(performance.now() - start),
         });
         box.querySelectorAll('.choice').forEach(function (c) { c.disabled = true; });
@@ -358,7 +471,7 @@
         if (!ok) b.classList.add('wrong');
         const last = rv.i === rv.qs.length - 1;
         $('.feedback').innerHTML =
-          '<p class="verdict ' + (ok ? 'ok' : 'ng') + '">' + (ok ? 'せいかい！' : 'ざんねん…') + '</p>' +
+          '<p class="verdict ' + (ok ? 'ok' : 'ng') + '">' + (ok ? 'せいかい！ 🍙' : 'ざんねん…') + '</p>' +
           buddySay('<p>' + T.html(q.explain, age) + '</p>') +
           '<div class="actions"><button class="btn primary" id="qnext">' + (last ? '結果を見る' : 'つぎへ ▶') + '</button></div>';
         $('#qnext').focus();
@@ -373,6 +486,7 @@
 
   function renderReviewResult() {
     const rv = ui.rv;
+    const bath = CM.pet.bathe(rv.correct, rv.qs.length);
     const all = rv.correct === rv.qs.length;
     const say = all ? '全部せいかい！ ちゃんと「あぶないサイン」に気づけているよ。'
       : 'まちがえたところは、図鑑で見かえせるよ。もう一度あそぶと、きっと気づけるようになる。';
@@ -381,12 +495,15 @@
       '<div class="stamp small">' + rv.qs.length + '問中 ' + rv.correct + '問 せいかい</div>' +
       '<div class="summary">' + rv.results.map(function (r) {
         return '<div class="summary-row"><span>' + (r.ok ? '○' : '×') + '</span><div>' + signChip(r.sign) + '</div></div>';
-      }).join('') + '</div>' + buddySay('<p>' + T.html(say, rv.run.age) + '</p>') +
+      }).join('') + '</div>' + buddySay('<p>' + T.html(say, rv.age) + '</p>') +
+      '<div class="summary">' +
+      '<div class="summary-row"><span>もらったごはん</span><b>🍙 × ' + rv.earned + '</b></div>' +
+      '<div class="summary-row"><span>' + T.esc(cfg.buddy.name) + 'のきれい</span><b>🫧 +' + bath.gain + '（いま ' + bath.clean + '）</b></div></div>' +
       '<div class="actions">' +
-      '<button class="btn primary" id="rAgain">もういちど あそぶ</button>' +
-      '<button class="btn" id="rZukan">図鑑を見る</button>' +
-      '<button class="btn ghost" id="rHome">ホームへ</button></div></div></section>';
-    $('#rAgain').addEventListener('click', function () { startScenario(rv.run.scenario.id); });
+      '<button class="btn primary" id="rHome">🏠 ' + T.esc(cfg.buddy.name) + 'に会いに行く</button>' +
+      (rv.scenarioId ? '<button class="btn" id="rAgain">もういちど あそぶ</button>' : '') +
+      '<button class="btn ghost" id="rZukan">図鑑を見る</button></div></div></section>';
+    if (rv.scenarioId) $('#rAgain').addEventListener('click', function () { startScenario(rv.scenarioId); });
     $('#rZukan').addEventListener('click', function () { ui.go('zukan'); });
     $('#rHome').addEventListener('click', function () { ui.go('home'); });
   }
