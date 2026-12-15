@@ -49,6 +49,16 @@
     clear() { remove('signs'); },
   };
 
+  // まちがえたサイン（まだ「見つけた」になっていないもの。見つけると、ここからは消える）
+  CM.wrong = {
+    get() { return get('wrong', {}); },
+    mark(id) {
+      const w = get('wrong', {});
+      if (!w[id]) { w[id] = Date.now(); set('wrong', w); }
+    },
+    clear() { remove('wrong'); },
+  };
+
   CM.settings = {
     get() { return Object.assign({ age: 'junior', slow: false }, get('settings', {})); },
     save(patch) { set('settings', Object.assign(this.get(), patch)); },

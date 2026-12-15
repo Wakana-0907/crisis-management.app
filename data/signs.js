@@ -12,7 +12,7 @@
 CM.registerSigns({
 
   rush: {
-    name: '急かす',
+    name: { junior: '急《いそ》がせる', senior: '急かす' },
     icon: '⏰',
     color: '#FF7A6B',
     desc: {
@@ -52,7 +52,7 @@ CM.registerSigns({
   },
 
   secret: {
-    name: '内緒にさせる',
+    name: { junior: '内緒《ないしょ》にさせる', senior: '内緒にさせる' },
     icon: '🤫',
     color: '#FFD54A',
     desc: {
@@ -91,7 +91,7 @@ CM.registerSigns({
   },
 
   'move-app': {
-    name: '別の場所に移そうとする',
+    name: { junior: '別《べつ》の場所《ばしょ》に移《うつ》そうとする', senior: '別の場所に移そうとする' },
     icon: '📲',
     color: '#7FB8F0',
     desc: {
@@ -129,7 +129,7 @@ CM.registerSigns({
   },
 
   meet: {
-    name: '会おうとする',
+    name: { junior: '会《あ》おうとする', senior: '会おうとする' },
     icon: '🚉',
     color: '#FFB4AB',
     desc: {
@@ -168,7 +168,7 @@ CM.registerSigns({
   },
 
   assume: {
-    name: '「大丈夫なはず」と思いこむ',
+    name: { junior: '「大丈夫《だいじょうぶ》なはず」と思《おも》いこむ', senior: '「大丈夫なはず」と思いこむ' },
     icon: '🤔',
     color: '#7C86BD',
     desc: {

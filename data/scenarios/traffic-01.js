@@ -7,7 +7,7 @@
 CM.register({
   id: 'traffic-01',
   title: '交差点をわたるとき',
-  category: '交通',
+  category: { junior: '交通《こうつう》・体《からだ》', senior: '交通・体' },
   ages: ['junior', 'senior'],
   emoji: '🚦',
   color: '#FFD54A',

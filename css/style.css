@@ -379,3 +379,18 @@ th { background: var(--c-soft); font-size: 13px; color: var(--ink-soft); }
   .buddy { gap: 8px; }
   .bubble { padding: 8px 14px; }
 }
+
+/* ---------- 図鑑：発見 / まちがい、場面のカテゴリ見出し ---------- */
+.sign.miss { background: color-mix(in srgb, var(--c-warn) 18%, white); border: 2px dashed var(--c-warn); }
+.sign.miss .sign-icon { background: var(--c-warn); color: var(--ink); }
+.tag-found { display: inline-block; margin-right: 8px; padding: 1px 10px; border-radius: 12px 8px 12px 9px;
+  background: var(--c-happy); color: var(--ink); font-size: .78rem; font-weight: 700; }
+.cat-title { margin: 28px 0 10px; font-size: 1.05rem; color: var(--ink); }
+
+/* ---------- もんだい：ジャンルのタブ ---------- */
+.cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin: 18px 0 4px; scrollbar-width: none; }
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab { flex: none; font: inherit; font-weight: 700; font-size: .92rem; color: var(--ink); cursor: pointer;
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px 10px 15px 11px; padding: 6px 16px; }
+.cat-tab:hover { background: #EAF2FC; }
+.cat-tab[aria-selected="true"] { background: var(--c-main); border-color: var(--c-main-dark); }

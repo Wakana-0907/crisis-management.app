@@ -51,6 +51,12 @@
       danger: !!choice.danger, sign: choice.sign || null, timedOut: false, ms,
     });
     const correct = !choice.danger;
+    // 図鑑：正しく選べたら「発見」、まちがえたら「まちがい」
+    if (correct) {
+      scene.choices.forEach(function (c) { if (c.danger && c.sign) CM.found.mark(c.sign); });
+    } else if (choice.sign) {
+      CM.wrong.mark(choice.sign);
+    }
     const firstCorrect = correct && run.correctScenes.indexOf(run.sceneId) < 0;
     if (firstCorrect) run.correctScenes.push(run.sceneId);
     run.decisionScene = run.sceneId;
@@ -63,6 +69,7 @@
   E.timeout = function (run, ms) {
     const scene = E.current(run);
     const t = scene.onTimeout;
+    if (t && t.sign) CM.wrong.mark(t.sign);
     log(run, {
       type: 'decision', sceneId: run.sceneId, choiceIndex: null,
       danger: !!t, sign: (t && t.sign) || null, timedOut: true, ms,
@@ -86,7 +93,6 @@
     const sign = scene.stop.sign || run.pendingSign || null;
     let isNew = false;
     if (sign) {
-      isNew = CM.found.mark(sign);
       if (run.missed.indexOf(sign) < 0) run.missed.push(sign);
     }
     run.stops++;

@@ -4,7 +4,7 @@
 window.CM = window.CM || {};
 
 CM.config = {
-  title: '危機管理ゲーム（仮）',
+  title: '危機管理ゲーム',
 
   // 相棒キャラ（動物をえらぶ前に使う、ふだんの姿）
   buddy: { name: 'ホー', emoji: '🦉', image: null },

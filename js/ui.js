@@ -10,6 +10,8 @@
   const screen = function () { return $('#screen'); };
   // 画面の文言を年齢で出し分ける（小学生 / 中高生）。小学生は やさしい言葉、中高生は少し硬い表現
   const S = function (junior, senior) { return CM.ui.age === 'senior' ? senior : junior; };
+  // 画面に出す文言（ふりがな《》を <ruby> にして、HTMLとして使えるようにしたもの）
+  const H = function (junior, senior) { return CM.text.html(S(junior, senior), CM.ui.age); };
 
   const ui = (CM.ui = {
     age: 'junior',
@@ -185,7 +187,7 @@
       '<div class="pet-main">' +
       '<p class="pet-name">' + T.esc(CM.buddy().name) + ' <span class="pet-lv">Lv.' + p.level + '</span>' +
       '<span class="pet-next">' + S('つぎのレベルまで ごはん' + p.toNext + 'こ', 'レベルアップまで あと' + p.toNext + '食') + '</span></p>' +
-      '<p class="pet-say">' + T.html(SAY[key], ui.age) + '</p>' +
+      '<p class="pet-say">' + (CM.settings.get().player && (key === 'hello' || key === 'normal' || key === 'happy') ? T.esc(CM.settings.get().player) + S('、', '、') : '') + T.html(SAY[key], ui.age) + '</p>' +
       '<div class="gauges">' + gauge(S('まんぷく', '満腹度'), '🍙', p.hunger, 'hunger') + gauge(S('きれい', '清潔度'), '🫧', p.clean, 'clean') + '</div>' +
       '<div class="actions pet-actions">' +
       '<button class="btn primary" id="feed">🍙 ' + S('ごはんをあげる', 'ごはんを与える') + ' <span class="stock">× ' + p.stock + '</span></button>' +
@@ -225,8 +227,11 @@
     let edited = false;   // 子どもが自分で書きはじめたら、動物ごとの名前で上書きしない
     screen().innerHTML =
       '<section class="choose"><p class="eyebrow">' + S('はじめまして', 'はじめに') + '</p>' +
-      '<h1>' + S('どの子と いっしょに がんばる？', 'パートナーを選ぼう') + '</h1>' +
-      '<p class="hero-sub">' + S('えらんだ子に、ごはんをあげて育てていくよ。あとからは かえられないから、ゆっくり えらんでね。', '選んだ動物に、ごはんを与えながら育てていきます。後から変更はできないので、じっくり選んでください。') + '</p>' +
+      '<div class="name-box player-box"><label for="playername">' + S('まずは、きみの なまえを おしえてね', 'まず、あなたの名前（ニックネーム可）を入力してください') + '</label>' +
+      '<input id="playername" type="text" maxlength="10" autocomplete="off" placeholder="' + S('なまえ（10もじまで）', '名前（10文字まで）') + '">' +
+      '<small>' + H('ニックネームでも いいよ。', '本名でなくても構いません。') + '</small></div>' +
+      '<h1>' + H('どの子《こ》と いっしょに がんばる？', 'パートナーを選ぼう') + '</h1>' +
+      '<p class="hero-sub">' + H('えらんだ子《こ》に、ごはんをあげて育《そだ》てていくよ。あとからは かえられないから、ゆっくり えらんでね。', '選んだ動物に、ごはんを与えながら育てていきます。後から変更はできないので、じっくり選んでください。') + '</p>' +
       '<div class="animals">' + cfg.animals.map(function (a) {
         const img = a.image
           ? '<img class="animal-img" src="' + T.esc(a.image) + '" alt="">'
@@ -234,26 +239,29 @@
         return '<button class="animal" data-animal="' + T.esc(a.id) + '" aria-pressed="false">' + img +
           '<span class="animal-kind">' + T.esc(a.kind) + '</span></button>';
       }).join('') + '</div>' +
-      '<p class="choose-say" aria-live="polite">&nbsp;</p>' +
-      '<div class="name-box" hidden><label for="petname">' + S('なまえを つけてね', '名前をつけてください') + '</label>' +
+      '<div class="name-box"><label for="petname">' + H('この子《こ》の なまえを つけてね', 'パートナーの名前をつけてください') + '</label>' +
       '<input id="petname" type="text" maxlength="8" autocomplete="off" placeholder="' + S('なまえ（8もじまで）', '名前（8文字まで）') + '">' +
-      '<small>' + S('ほんとうの名前や、学校の名前は つけないでね。', '本名や学校名など、個人が特定される名前は避けてください。') + '</small></div>' +
-      '<div class="actions"><button class="btn primary" id="adopt" disabled>' + S('この子と はじめる', 'この子と始める') + '</button></div></section>';
+      '<small>' + H('ほんとうの名前《なまえ》や、学校《がっこう》の名前《なまえ》は つけないでね。', '本名や学校名など、個人が特定される名前は避けてください。') + '</small></div>' +
+      '<p class="choose-say" aria-live="polite">&nbsp;</p>' +
+      '<div class="actions"><button class="btn primary" id="adopt" disabled>' + H('この子《こ》と はじめる', 'この子と始める') + '</button></div></section>';
     screen().querySelectorAll('.animal').forEach(function (b) {
       b.addEventListener('click', function () {
         picked = b.dataset.animal;
         screen().querySelectorAll('.animal').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         const a = cfg.animals.filter(function (x) { return x.id === picked; })[0];
         $('.choose-say').textContent = S(a.kind + 'を えらんだよ。', a.kind + 'を選択しました。');
-        $('.name-box').hidden = false;
         if (!edited) $('#petname').value = a.name;
-        $('#adopt').disabled = false;
+        update();
       });
     });
-    $('#petname').addEventListener('input', function () { edited = true; });
-    $('#petname').addEventListener('keydown', function (e) { if (e.key === 'Enter' && picked) $('#adopt').click(); });
+    // なまえを入れて、動物をえらんだら、はじめられる
+    function update() { $('#adopt').disabled = !(picked && $('#petname').value.trim() && $('#playername').value.trim()); }
+    $('#playername').addEventListener('input', update);
+    $('#petname').addEventListener('input', function () { edited = true; update(); });
+    $('#petname').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('#adopt').disabled) $('#adopt').click(); });
     $('#adopt').addEventListener('click', function () {
-      if (!picked) return;
+      if ($('#adopt').disabled) return;
+      CM.settings.save({ player: $('#playername').value.trim().slice(0, 10) });
       CM.pet.choose(picked, $('#petname').value);
       syncBrand();
       renderPet('hello');
@@ -269,11 +277,15 @@
   function renderPet(sayKey) {
     if (!CM.pet.get().animal) { renderChoose(); return; }
     const found = CM.found.get();
-    const totalSigns = Object.keys(CM.signs).length;
-    const foundCount = Object.keys(found).filter(function (id) { return CM.signs[id]; }).length;
+    const visible = Object.keys(CM.signs).filter(function (id) {
+      const sc = CM.scenarios['q-' + id.slice(2)];
+      return !(id.indexOf('t-') === 0 && sc && sc.ages.indexOf(ui.age) < 0);
+    });
+    const totalSigns = visible.length;
+    const foundCount = visible.filter(function (id) { return found[id]; }).length;
     screen().innerHTML = petHtml(typeof sayKey === 'string' ? sayKey : undefined) +
-      '<p class="hero-sub pet-sub">' + S('見つけたサイン', '発見した危険サイン') + ' <b>' + foundCount + ' / ' + totalSigns + '</b>' +
-      '　<span class="pet-hint">' + S('正解するとごはんがもらえるよ（「もんだい」のタブ）', '正解するとごはんを獲得できます（「問題」のタブ）') + '</span></p>';
+      '<p class="hero-sub pet-sub">' + H('見《み》つけたサイン', '発見した危険サイン') + ' <b>' + foundCount + ' / ' + totalSigns + '</b>' +
+      '　<span class="pet-hint">' + H('正解《せいかい》するとごはんがもらえるよ（「もんだい」のタブ）', '正解するとごはんを獲得できます（「問題」のタブ）') + '</span></p>';
     bindPet();
   }
 
@@ -291,8 +303,8 @@
 
     let html = '<section class="hero">' +
       '<p class="eyebrow">' + T.esc(cfg.ages[ui.age]) + ' むけ</p>' +
-      '<h1>' + S('どうする？ を、安全にためそう', 'もしもの場面を、安全な環境で試そう') + '</h1>' +
-      '<p>' + S('あぶない目にあう場面を、自分で選んで進もう。あぶなくなる前に、ストップがかかるよ。', '危険が迫る場面で、自分ならどう行動するかを選択していきます。取り返しのつかない状況になる直前で、ストップがかかります。') + '</p>' +
+      '<h1>' + H('どうする？ を、安全《あんぜん》にためそう', 'もしもの場面を、安全な環境で試そう') + '</h1>' +
+      '<p>' + H('あぶない目《め》にあう場面《ばめん》を、自分《じぶん》で選《えら》んで進《すす》もう。あぶなくなる前《まえ》に、ストップがかかるよ。', '危険が迫る場面で、自分ならどう行動するかを選択していきます。取り返しのつかない状況になる直前で、ストップがかかります。') + '</p>' +
       '</section>';
 
     html += mistakesHtml();
@@ -303,9 +315,29 @@
     }
 
     if (!list.length) {
-      html += '<p class="empty">' + S('この年齢むけの場面は、まだありません。', 'この年代向けの場面は、まだ用意されていません。') + '</p>';
+      html += '<p class="empty">' + H('この年齢《ねんれい》むけの場面《ばめん》は、まだありません。', 'この年代向けの場面は、まだ用意されていません。') + '</p>';
     } else {
-      html += '<div class="cards">' + list.map(function (s, i) {
+      const cats = [];
+      list.forEach(function (s) {
+        const c = P(s.category, ui.age) || 'そのほか';
+        if (cats.indexOf(c) < 0) cats.push(c);
+      });
+      // タブの並び：ネット → お金 → 外 → 学校 → 災害 → 交通
+      const ORDER = ['ネット', 'お金', '外', '学校', '災害', '交通'];
+      const rank = function (c) { const i = ORDER.findIndex(function (k) { return c.indexOf(k) === 0; }); return i < 0 ? 99 : i; };
+      cats.sort(function (x, y) { return rank(T.esc(x).replace(/《[^》]*》/g, '')) - rank(T.esc(y).replace(/《[^》]*》/g, '')); });
+      if (cats.indexOf(ui.cat) < 0) ui.cat = '';
+      // 上のタブ：ジャンルをえらぶと、そのジャンルの問題だけが出る
+      html += '<div class="cat-tabs" role="tablist">' +
+        [''].concat(cats).map(function (c) {
+          return '<button role="tab" class="cat-tab" data-cat="' + T.esc(c) + '" aria-selected="' + (ui.cat === c) + '">' +
+            (c ? T.html(c, ui.age) : S('ぜんぶ', 'すべて')) + '</button>';
+        }).join('') + '</div>';
+      html += '<div class="cards">' + list.filter(function (s) {
+        return !ui.cat || (P(s.category, ui.age) || 'そのほか') === ui.cat;
+      }).map(cardHtml).join('') + '</div>';
+    }
+    function cardHtml(s) {
         const signs = CM.engine.signsOf(s);
         const got = signs.filter(function (x) { return found[x]; }).length;
         return '<button class="card" data-scenario="' + T.esc(s.id) + '" style="--c:' + T.esc(s.color || '#D3BCE8') + '">' +
@@ -314,12 +346,14 @@
           '<span class="card-title">' + T.html(P(s.title, ui.age), ui.age) + '</span>' +
           '<span class="card-meta">' + S('サイン', '危険サイン') + ' ' + got + ' / ' + signs.length + '</span>' +
           '</button>';
-      }).join('') + '</div>';
     }
 
     screen().innerHTML = html;
     screen().querySelectorAll('.card').forEach(function (b) {
       b.addEventListener('click', function () { startScenario(b.dataset.scenario); });
+    });
+    screen().querySelectorAll('.cat-tab').forEach(function (b) {
+      b.addEventListener('click', function () { ui.cat = b.dataset.cat; renderQuest(); });
     });
     const mb = $('#mistakes');
     if (mb) mb.addEventListener('click', startMistakes);
@@ -329,8 +363,8 @@
   function mistakesHtml() {
     const n = CM.review.mistakes(ui.age).length;
     return '<section class="mistakes' + (n ? '' : ' none') + '"><span class="mistakes-icon" aria-hidden="true">📝</span>' +
-      '<div class="mistakes-body"><p class="mistakes-title">' + S('まちがえた問題', '誤答した問題') + ' <b>' + n + '</b></p>' +
-      '<p class="mistakes-sub">' + (n ? S('もういちど解いて、わかるようになったか たしかめよう。', '再挑戦して、理解できているかを確認しましょう。') : S('いまは、まちがえたままの問題はないよ。', '現在、誤答したままの問題はありません。')) + '</p></div>' +
+      '<div class="mistakes-body"><p class="mistakes-title">' + H('まちがえた問題《もんだい》', '誤答した問題') + ' <b>' + n + '</b></p>' +
+      '<p class="mistakes-sub">' + (n ? H('もういちど解《と》いて、わかるようになったか たしかめよう。', '再挑戦して、理解できているかを確認しましょう。') : H('いまは、まちがえたままの問題《もんだい》はないよ。', '現在、誤答したままの問題はありません。')) + '</p></div>' +
       (n ? '<button class="btn primary" id="mistakes">' + S('やりなおす', '再挑戦する') + '</button>' : '') + '</section>';
   }
 
@@ -367,7 +401,7 @@
       '<div class="narration"><p>' + T.html(scene.narration, age) + '</p></div>';
     if (ui.notice) {
       const n = typeof ui.notice === 'string' ? { text: ui.notice, cls: '' } : ui.notice;
-      html += '<p class="notice ' + T.esc(n.cls) + '">' + T.esc(n.text) + '</p>';
+      html += '<p class="notice ' + T.esc(n.cls) + '">' + T.html(n.text, ui.age) + '</p>';
       ui.notice = '';
     }
 
@@ -414,7 +448,7 @@
           if (locked) return;
           locked = true;
           const result = CM.engine.timeout(run, elapsed());
-          if (result === 'retry') ui.notice = S('時間切れ！ もういちど、落ち着いて考えてみよう。', '時間切れです。落ち着いて、もう一度考えてみましょう。');
+          if (result === 'retry') ui.notice = S('時間切《じかんぎ》れ！ もういちど、落《お》ち着《つ》いて考《かんが》えてみよう。', '時間切れです。落ち着いて、もう一度考えてみましょう。');
           showScene();
         });
       }
@@ -441,11 +475,7 @@
       '<div class="stop-card" role="dialog" aria-modal="true" aria-label="ストップ">' +
       '<div class="stop-stamp">ストップ！</div>' +
       buddySay('<p>' + T.html(info.explain, run.age) + '</p>') +
-      (info.sign
-        ? '<div class="sign-found"><span class="sign-found-label">' + S('見つけたサイン', '検出した危険サイン') +
-          (info.isNew ? ' <span class="tag-new">NEW</span>' : '') + '</span>' + signChip(info.sign) + '</div>'
-        : '') +
-      '<div class="actions"><button class="btn primary" id="rewind">⏪ ' + S('巻き戻して、やりなおす', '分岐点に戻り、選び直す') + '</button></div>' +
+      '<div class="actions"><button class="btn primary" id="rewind">⏪ ' + H('巻《ま》き戻《もど》して、やりなおす', '分岐点に戻り、選び直す') + '</button></div>' +
       '</div>';
     overlay.hidden = false;
     const btn = $('#rewind');
@@ -463,10 +493,10 @@
     CM.engine.finish(run);
     const end = scene.end;
     const cleanRun = run.stops === 0;
-    const title = end.title ? P(end.title, run.age) : (end.result === 'safe' ? S('ミッション成功！', '無事に切り抜けました') : S('おつかれさま！', 'お疲れさまでした'));
+    const title = end.title ? P(end.title, run.age) : (end.result === 'safe' ? S('ミッション成功《せいこう》！', '無事に切り抜けました') : S('おつかれさま！', 'お疲れさまでした'));
     const say = end.buddy ? P(end.buddy, run.age)
-      : (cleanRun ? S('ストップなしでクリア！ すごいね。最後に、復習テストをやってみよう。', 'ストップなしでクリアだ。最後に、復習テストで理解度を確かめよう。')
-        : S('ここまでよくがんばったね。引っかかったところを、復習テストで確かめよう。', 'ここまでよく進んだね。引っかかった箇所を、復習テストで確かめよう。'));
+      : (cleanRun ? S('ストップなしでクリア！ すごいね。最後《さいご》に、復習《ふくしゅう》テストをやってみよう。', 'ストップなしでクリアだ。最後に、復習テストで理解度を確かめよう。')
+        : S('ここまでよくがんばったね。引《ひ》っかかったところを、復習《ふくしゅう》テストで確《たし》かめよう。', 'ここまでよく進んだね。引っかかった箇所を、復習テストで確かめよう。'));
 
     const missed = run.missed.length
       ? '<div class="summary-row"><span>' + S('ストップがかかったサイン', 'ストップがかかった危険サイン') + '</span><div>' + run.missed.map(signChip).join('') + '</div></div>'
@@ -481,12 +511,12 @@
       '<div class="stamp">' + T.html(title, run.age) + '</div>' +
       '<p class="end-msg">' + T.html(end.message, run.age) + '</p>' +
       '<div class="summary">' +
-      '<div class="summary-row"><span>' + S('ストップがかかった回数', 'ストップの回数') + '</span><b>' + run.stops + ' 回</b></div>' + missed + meals + '</div>' +
+      '<div class="summary-row"><span>' + H('ストップがかかった回数《かいすう》', 'ストップの回数') + '</span><b>' + run.stops + ' 回</b></div>' + missed + meals + '</div>' +
       buddySay('<p>' + T.html(say, run.age) + '</p>') +
       '<div class="actions">' +
-      '<button class="btn primary" id="toReview">' + S('復習テストへ', '復習テストへ進む') + '</button>' +
+      '<button class="btn primary" id="toReview">' + H('復習《ふくしゅう》テストへ', '復習テストへ進む') + '</button>' +
       '<button class="btn" id="again">' + S('もういちど あそぶ', 'もう一度挑戦する') + '</button>' +
-      '<button class="btn ghost" id="toHome">' + S('もんだい一覧へ', '場面の一覧へ') + '</button></div>';
+      '<button class="btn ghost" id="toHome">' + H('もんだい一覧《いちらん》へ', '場面の一覧へ') + '</button></div>';
     $('.stage').appendChild(box);
 
     $('#toReview').addEventListener('click', function () { startReview(run); });
@@ -498,7 +528,7 @@
 
   function loadingReview() {
     setTab('quest');
-    screen().innerHTML = '<section class="review"><p class="loading">' + S('問題を作っているよ…', '問題を作成しています…') + '</p></section>';
+    screen().innerHTML = '<section class="review"><p class="loading">' + H('問題《もんだい》を作《つく》っているよ…', '問題を作成しています…') + '</p></section>';
   }
 
   // クリアしたあとの復習
@@ -534,7 +564,7 @@
     const age = rv.age;
     screen().innerHTML =
       '<section class="review"><div class="q-card">' +
-      '<p class="q-progress">' + (rv.source === 'bath' ? '🛁 おふろ ' : rv.source === 'mistake' ? S('📝 まちがえた問題 ', '📝 誤答の再挑戦 ') : '復習テスト ') + (rv.i + 1) + ' / ' + rv.qs.length + '</p>' +
+      '<p class="q-progress">' + (rv.source === 'bath' ? '🛁 おふろ ' : rv.source === 'mistake' ? H(' まちがえた問題《もんだい》 ', '📝 誤答の再挑戦 ') : '復習テスト ') + (rv.i + 1) + ' / ' + rv.qs.length + '</p>' +
       '<p class="q-situation">' + T.html(q.situation, age) + '</p>' +
       '<p class="prompt">' + S('どうする？', 'あなたならどうする？') + '</p><div class="choices"></div><div class="feedback"></div></div></section>';
 
@@ -550,6 +580,7 @@
         if (answered) return;
         answered = true;
         const ok = !!o.ok;
+        if (q.sign) { if (ok) CM.found.mark(q.sign); else CM.wrong.mark(q.sign); }
         if (ok) {
           rv.correct++;
           rv.earned += CM.pet.earn(1).got;
@@ -568,7 +599,7 @@
         $('.feedback').innerHTML =
           '<p class="verdict ' + (ok ? 'ok' : 'ng') + '">' + (ok ? S('せいかい！ 🍙', '正解！ 🍙') : S('ざんねん…', '不正解')) + '</p>' +
           buddySay('<p>' + T.html(q.explain, age) + '</p>') +
-          '<div class="actions"><button class="btn primary" id="qnext">' + (last ? S('結果を見る', '結果を確認する') : S('つぎへ', '次へ') + ' ▶') + '</button></div>';
+          '<div class="actions"><button class="btn primary" id="qnext">' + (last ? H('結果《けっか》を見《み》る', '結果を確認する') : H('つぎへ', '次へ') + ' ▶') + '</button></div>';
         $('#qnext').focus();
         $('#qnext').addEventListener('click', function () {
           rv.i++;
@@ -583,8 +614,8 @@
     const rv = ui.rv;
     const bath = rv.source === 'mistake' ? null : CM.pet.bathe(rv.correct, rv.qs.length);
     const all = rv.correct === rv.qs.length;
-    const say = all ? S('全部せいかい！ ちゃんと「あぶないサイン」に気づけているよ。', '全問正解だ。危険のサインを、ちゃんと見抜けてるよ。')
-      : S('まちがえたところは、図鑑で見かえせるよ。もう一度あそぶと、きっと気づけるようになる。', '間違えた箇所は、図鑑で見直せるよ。もう一度挑戦すれば、きっと見抜けるようになる。');
+    const say = all ? S('全部《ぜんぶ》せいかい！ ちゃんと「あぶないサイン」に気《き》づけているよ。', '全問正解だ。危険のサインを、ちゃんと見抜けてるよ。')
+      : S('まちがえたところは、図鑑《ずかん》で見《み》かえせるよ。もう一度《いちど》あそぶと、きっと気《き》づけるようになる。', '間違えた箇所は、図鑑で見直せるよ。もう一度挑戦すれば、きっと見抜けるようになる。');
     screen().innerHTML =
       '<section class="review"><div class="q-card">' +
       '<div class="stamp small">' + rv.qs.length + '問中 ' + rv.correct + '問 ' + S('せいかい', '正解') + '</div>' +
@@ -595,10 +626,10 @@
       '<div class="summary-row"><span>' + S('もらったごはん', '獲得したごはん') + '</span><b>🍙 × ' + rv.earned + '</b></div>' +
       (bath ? '<div class="summary-row"><span>' + T.esc(CM.buddy().name) + S('のきれい', 'の清潔度') + '</span><b>🫧 +' + bath.gain + '（いま ' + bath.clean + '）</b></div>' : '') + '</div>' +
       '<div class="actions">' +
-      '<button class="btn primary" id="rHome">🏠 ' + T.esc(CM.buddy().name) + S('に会いに行く', 'に会いに行く') + '</button>' +
+      '<button class="btn primary" id="rHome">🏠 ' + T.esc(CM.buddy().name) + H('に会《あ》いに行《い》く', 'に会いに行く') + '</button>' +
       (rv.scenarioId ? '<button class="btn" id="rAgain">' + S('もういちど あそぶ', 'もう一度挑戦する') + '</button>' : '') +
       (rv.source === 'mistake' ? '<button class="btn" id="rQuest">' + S('もんだいへ', '問題へ戻る') + '</button>' : '') +
-      '<button class="btn ghost" id="rZukan">' + S('図鑑を見る', '図鑑を確認する') + '</button></div></div></section>';
+      '<button class="btn ghost" id="rZukan">' + H('図鑑《ずかん》を見《み》る', '図鑑を確認する') + '</button></div></div></section>';
     if (rv.source === 'mistake') $('#rQuest').addEventListener('click', function () { ui.go('quest'); });
     if (rv.scenarioId) $('#rAgain').addEventListener('click', function () { startScenario(rv.scenarioId); });
     $('#rZukan').addEventListener('click', function () { ui.go('zukan'); });
@@ -609,24 +640,33 @@
 
   function renderZukan() {
     const found = CM.found.get();
-    const ids = Object.keys(CM.signs);
+    const wrong = CM.wrong.get();
+    // 年齢に合わない新しいテーマのサインは、図鑑に出さない
+    const ids = Object.keys(CM.signs).filter(function (id) {
+      const sc = CM.scenarios['q-' + id.slice(2)];
+      return !(id.indexOf('t-') === 0 && sc && sc.ages.indexOf(ui.age) < 0);
+    });
     const count = ids.filter(function (id) { return found[id]; }).length;
     screen().innerHTML =
-      '<section class="zukan"><h1>' + S('あぶないサイン図鑑', '危険サイン図鑑') + '</h1>' +
-      '<p class="hero-sub">' + S('見つけたサイン', '発見したサイン') + ' <b>' + count + ' / ' + ids.length + '</b></p>' +
+      '<section class="zukan"><h1>' + H('あぶないサイン図鑑《ずかん》', '危険サイン図鑑') + '</h1>' +
+      '<p class="hero-sub">' + H('見《み》つけたサイン', '発見したサイン') + ' <b>' + count + ' / ' + ids.length + '</b></p>' +
       '<div class="signs">' + ids.map(function (id) {
         const s = CM.signs[id];
         const got = !!found[id];
+        if (!got && wrong[id]) {
+          return '<article class="sign miss"><span class="sign-icon" aria-hidden="true">✕</span>' +
+            '<h2>' + H('まちがい', 'まちがい') + '</h2><p>' + H('まちがえちゃった。もういちど あそんで、見《み》つけよう。', '誤答しました。もう一度挑戦して、発見しましょう。') + '</p></article>';
+        }
         if (!got) {
           return '<article class="sign off"><span class="sign-icon" aria-hidden="true">？</span>' +
-            '<h2>？？？</h2><p>' + S('まだ見つけていないサイン', '未発見のサイン') + '</p></article>';
+            '<h2>？？？</h2><p>' + H('まだ見《み》つけていないサイン', '未発見のサイン') + '</p></article>';
         }
         const date = new Date(found[id]);
         return '<article class="sign on" style="--c:' + T.esc(s.color || '#D3BCE8') + '">' +
           '<span class="sign-icon" aria-hidden="true">' + T.esc(s.icon || '🔎') + '</span>' +
           '<h2>' + T.html(P(s.name, ui.age), ui.age) + '</h2>' +
           '<p>' + T.html(s.desc, ui.age) + '</p>' +
-          '<small>' + S('見つけた日', '発見日') + ' ' + (date.getMonth() + 1) + '/' + date.getDate() + '</small></article>';
+          '<span class="tag-found">' + H('はっけん！', '発見') + '</span><small>' + H('見《み》つけた日《ひ》', '発見日') + ' ' + (date.getMonth() + 1) + '/' + date.getDate() + '</small></article>';
       }).join('') + '</div></section>';
   }
 
@@ -652,16 +692,16 @@
 
     screen().innerHTML =
       '<section class="records"><h1>' + S('きろく', '記録') + '</h1>' +
-      '<p class="hero-sub">' + S('この端末のブラウザの中にだけ保存されています。名前などは保存していません。', 'この端末のブラウザ内にのみ保存されます。氏名などの個人情報は保存していません。') + '</p>' +
+      '<p class="hero-sub">' + H('この端末《たんまつ》のブラウザの中《なか》にだけ保存《ほぞん》されています。名前《なまえ》などは保存《ほぞん》していません。', 'この端末のブラウザ内にのみ保存されます。氏名などの個人情報は保存していません。') + '</p>' +
       '<div class="stats">' +
-      '<div><b>' + clears + '</b><span>' + S('クリアした回数', 'クリア回数') + '</span></div>' +
-      '<div><b>' + avg + '</b><span>' + S('選ぶまでの平均', '決断までの平均時間') + '</span></div>' +
+      '<div><b>' + clears + '</b><span>' + H('クリアした回数《かいすう》', 'クリア回数') + '</span></div>' +
+      '<div><b>' + avg + '</b><span>' + H('選《えら》ぶまでの平均《へいきん》', '決断までの平均時間') + '</span></div>' +
       '<div><b>' + timed + '</b><span>時間切れ</span></div>' +
-      '<div><b>' + dec.filter(function (r) { return r.danger; }).length + '</b><span>' + S('ひっかかった回数', '危険な選択の回数') + '</span></div></div>' +
-      '<table><thead><tr><th>' + S('サイン', '危険サイン') + '</th><th>' + S('ひっかかった', '引っかかった回数') + '</th><th>' + S('復習で正解', '復習の正解数') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div><b>' + dec.filter(function (r) { return r.danger; }).length + '</b><span>' + H('ひっかかった回数《かいすう》', '危険な選択の回数') + '</span></div></div>' +
+      '<table><thead><tr><th>' + H('サイン', '危険サイン') + '</th><th>' + H('ひっかかった', '引っかかった回数') + '</th><th>' + H('復習《ふくしゅう》で正解《せいかい》', '復習の正解数') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="actions">' +
-      '<button class="btn" id="export">' + S('きろくを保存', '記録を保存する') + '</button>' +
-      '<button class="btn ghost" id="wipe">' + S('きろくを消す', '記録を消去する') + '</button></div></section>';
+      '<button class="btn" id="export">' + H('きろくを保存《ほぞん》', '記録を保存する') + '</button>' +
+      '<button class="btn ghost" id="wipe">' + H('きろくを消《け》す', '記録を消去する') + '</button></div></section>';
 
     $('#export').addEventListener('click', function () {
       const blob = new Blob([JSON.stringify({ records: rec, found: CM.found.get() }, null, 2)], { type: 'application/json' });
@@ -674,7 +714,7 @@
     $('#wipe').addEventListener('click', function () {
       if (confirm(S('きろくと図鑑を、すべて消します。よろしいですか？', '記録と図鑑のデータをすべて消去します。よろしいですか？'))) {
         CM.records.clear();
-        CM.found.clear();
+        CM.found.clear(); CM.wrong.clear();
         renderRecords();
       }
     });
