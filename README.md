@@ -1,4 +1,60 @@
-# 危機管理ゲーム（仮）
+# 危機管理ゲーム
+
+自分で選んで進む紙芝居風の場面で「危ない目にあう」を安全に体験して、危機管理を学ぶゲームです。
+対象は小学生と中高生。**React（Vite）版**です。
+
+## 動かし方
+
+```
+npm install      # はじめの1回だけ
+npm run dev      # 開発用（http://localhost:5173 が開く。ファイルを直すと、すぐ反映される）
+npm run build    # 公開用に固める（dist/ に出る）
+npm run preview  # 固めたものを確認する
+```
+
+Node.js（18 以上）が必要です。`index.html` をダブルクリックしても、この版は動きません（`npm run dev` を使ってください）。
+
+## フォルダ（React版）
+
+```
+index.html                 ← 入口（中身は src/main.jsx が作る）
+src/
+  main.jsx                 ← 起動
+  App.jsx                  ← 画面の切り替え、上のバー、下のタブ
+  AppContext.js            ← 年齢・画面移動などを、画面ぜんぶで共有する
+  components/
+    Rich.jsx               ← 文字の表示（漢字《かんじ》 → ふりがな）
+    parts.jsx              ← サインのラベル、相棒の吹き出しなど小さな部品
+    Choose.jsx             ← はじめの画面（本人の名前・動物・動物の名前）
+    Pet.jsx                ← ごはんの画面（キャラを育てる）
+    Quest.jsx              ← もんだいの画面（まちがえた問題・ジャンルのタブ・場面のカード）
+    Play.jsx               ← プレイ画面（場面・ストップ・エンディング）
+    Review.jsx             ← 復習テスト（クリア後・おふろ・まちがえた問題）
+    Zukan.jsx              ← 図鑑（発見 / まちがい）
+    Records.jsx            ← きろく
+  core/                    ← ゲームのしくみ（画面に触らない。前の版からそのまま）
+    cm.js                  ← 設定（相棒キャラ、動物、制限時間、育ち方の数字）
+    text.js / storage.js / engine.js / review.js / pet.js
+  data/                    ← 場面と、危ないサインのデータ
+    signs.js  sns-01.js  traffic-01.js  topics.js
+    index.js               ← 場面を足したら、ここに import を1行足す
+  styles/style.css         ← 見た目（色は「夜空とレモン」の5色）
+```
+
+## 前の版（HTML / CSS / JavaScript だけ）との対応
+
+- `js/ui.js`（画面）→ `src/components/*.jsx` と `src/App.jsx`
+- `js/config.js` → `src/core/cm.js`
+- `js/engine.js` `review.js` `pet.js` `storage.js` `text.js` → `src/core/` に、ほぼそのまま
+- `data/` → `src/data/`（先頭に `import CM from '../core/index.js'` を足しただけ）
+- 画面の作り方だけが変わりました。保存の形（localStorage）、場面データの書き方、記録の形は同じです
+- ブラウザのコンソールから `CM.pet.fastForward(24)` などを試せるのも、同じです（`window.CM`）
+
+以下は、前の版から引きついだ説明です。ファイルの場所は上の対応表で読みかえてください
+（たとえば「`js/ui.js`」→「`src/components/`」、「`data/topics.js`」→「`src/data/topics.js`」）。
+
+---
+
 
 自分で選んで進む紙芝居風の場面で「危ない目にあう」を安全に体験して、危機管理を学ぶゲームです。
 対象は小学生と中高生。HTML / CSS / JavaScript だけで動きます（インストール不要）。

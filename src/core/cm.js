@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------
-   config.js — 全ファイル共通の名前空間と設定（基盤担当が管理）
+   cm.js — 全ファイル共通の名前空間と設定（基盤担当が管理）
    ------------------------------------------------------------ */
-window.CM = window.CM || {};
+const CM = {};
 
 CM.config = {
   title: '危機管理ゲーム',
@@ -52,3 +52,8 @@ CM.registerSigns = function (signs) { Object.assign(CM.signs, signs); };
 
 // AI担当の差し替え口（README参照）
 CM.hooks = { makeReview: null };
+
+
+export default CM;
+// 開発用：ブラウザのコンソールから CM.pet.fastForward(24) などを試せる
+if (typeof window !== 'undefined') window.CM = CM;
