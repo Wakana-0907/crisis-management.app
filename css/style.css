@@ -1,31 +1,44 @@
 /* ------------------------------------------------------------
    style.css
-   色はハッカソンで決めたパステルパレットをそのまま使っています。
+   色は「A. 夜空とレモン」の5色に統一しています（下の :root が元の色）。
    角は少しだけ非対称にして、手づくりの紙芝居っぽさを出しています。
    ------------------------------------------------------------ */
 
 :root {
-  /* パステルパレット */
-  --pink: #FFB3B3;
-  --yellow: #FFF4B3;
-  --lavender: #BEB3CB;
-  --blue: #AEBFD3;
-  --peach: #FFC8A2;
-  --green: #CBE6B2;
-  --sky: #A6D8E4;
-  --rose: #E5AAD2;
-  --violet: #D3BCE8;
-  --cream: #FFDCB3;
-  --teal: #9CC7C5;
+  /* 5色（ここだけ変えれば全体の色が変わる） */
+  --c-bg:    #F4F6FB;   /* 背景 */
+  --c-ink:   #2B3467;   /* 文字 */
+  --c-main:  #7FB8F0;   /* メイン（すすむ） */
+  --c-happy: #FFD54A;   /* ごきげん（ごはん・正解） */
+  --c-warn:  #FF7A6B;   /* 注意（ストップ・まちがい） */
+
+  /* 5色から作る、うすい色や濃い色 */
+  --c-main-dark:  #5E9FDB;
+  --c-happy-dark: #E0B52B;
+  --c-warn-dark:  #C2412F;   /* 背景の上に置く文字用 */
+  --c-soft:       #E6EBF6;   /* 文字より うすい面 */
+
+  /* 以下は、これまでの名前のまま 5色に割りあてたもの */
+  --pink: var(--c-warn);
+  --yellow: var(--c-happy);
+  --lavender: #A7AFD1;
+  --blue: var(--c-main);
+  --peach: var(--c-happy);
+  --green: var(--c-happy);
+  --sky: var(--c-main);
+  --rose: var(--c-warn);
+  --violet: var(--c-main);
+  --cream: var(--c-happy);
+  --teal: var(--c-main);
 
   /* 紙と墨 */
-  --paper: #FBF9F4;
+  --paper: var(--c-bg);
   --card: #FFFFFF;
-  --line: #E6DFD3;
-  --ink: #3B3943;
-  --ink-soft: #77727E;
-  --ink-pink: #8A3B45;     /* ピンク地の上の文字 */
-  --ink-green: #3F5F2C;    /* 緑地の上の文字 */
+  --line: #DCE2F0;
+  --ink: var(--c-ink);
+  --ink-soft: #636B91;
+  --ink-pink: var(--c-warn-dark);   /* 注意色の文字 */
+  --ink-green: var(--c-ink);        /* 正解（ごきげん色）の上の文字 */
 
   /* 手づくりっぽい角 */
   --blob-a: 22px 30px 18px 28px / 26px 18px 30px 20px;
@@ -60,7 +73,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
 .brand-mark { font-size: 26px; }
 .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-left: auto; }
-.seg { display: inline-flex; background: #F1ECE2; border-radius: 999px; padding: 3px; }
+.seg { display: inline-flex; background: var(--c-soft); border-radius: 999px; padding: 3px; }
 .seg button { padding: 4px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; }
 .seg button[aria-pressed="true"] { background: var(--violet); font-weight: 700; }
 .slow { font-size: 14px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; }
@@ -79,7 +92,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
   transition: background .15s;
 }
 .tabbar button:nth-child(even) { border-radius: var(--blob-a); }
-.tabbar button:hover { background: #FBF6E4; }
+.tabbar button:hover { background: #EAF2FC; }
 .tab-icon { font-size: 24px; line-height: 1.3; }
 .tab-name { font-size: 12px; font-weight: 700; line-height: 1.4; }
 .tabbar button.active { background: var(--yellow); color: var(--ink); }
@@ -116,7 +129,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .card-meta { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
 
 .dev-warn {
-  background: var(--yellow); border: 2px dashed #d9c94f; border-radius: var(--blob-c);
+  background: var(--yellow); border: 2px dashed var(--c-happy-dark); border-radius: var(--blob-c);
   padding: 10px 16px; margin-bottom: 20px; font-size: 14px;
 }
 .dev-warn ul { padding-left: 20px; }
@@ -125,7 +138,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .pet {
   display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; align-items: start;
   margin-bottom: 26px; padding: 18px clamp(14px, 3vw, 24px);
-  background: color-mix(in srgb, var(--yellow) 45%, white); border: 2px solid #eadf8f;
+  background: color-mix(in srgb, var(--yellow) 30%, white); border: 2px solid color-mix(in srgb, var(--yellow) 70%, white);
   border-radius: var(--blob-b);
 }
 .pet-face {
@@ -144,7 +157,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .gauges { display: grid; gap: 6px; }
 .gauge-row { display: flex; align-items: center; gap: 10px; }
 .gauge-label { width: 6.2em; font-size: 14px; font-weight: 700; flex: none; }
-.gauge { flex: 1; height: 14px; background: #EFE9DD; border-radius: 999px; overflow: hidden; }
+.gauge { flex: 1; height: 14px; background: var(--c-soft); border-radius: 999px; overflow: hidden; }
 .gauge span { display: block; height: 100%; border-radius: 999px; transition: width .5s; }
 .gauge.hunger span { background: var(--peach); }
 .gauge.clean span { background: var(--sky); }
@@ -161,7 +174,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
   background: color-mix(in srgb, var(--pink) 28%, white); border: 2px solid var(--pink);
   border-radius: var(--blob-c);
 }
-.mistakes.none { background: #F6F2E9; border-color: var(--line); }
+.mistakes.none { background: var(--c-soft); border-color: var(--line); }
 .mistakes-icon { font-size: 30px; line-height: 1; }
 .mistakes-body { flex: 1; min-width: 12em; }
 .mistakes-title { font-weight: 700; font-size: 17px; line-height: 1.5; }
@@ -178,8 +191,8 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 }
 .animal:nth-child(even) { border-radius: var(--blob-b); }
 .animal:nth-child(3n) { border-radius: var(--blob-c); }
-.animal:hover { background: #FBF6E4; transform: translateY(-2px) rotate(-1deg); }
-.animal[aria-pressed="true"] { background: var(--yellow); border-color: #d9c94f; transform: rotate(1.5deg) scale(1.04); }
+.animal:hover { background: #EAF2FC; transform: translateY(-2px) rotate(-1deg); }
+.animal[aria-pressed="true"] { background: var(--yellow); border-color: var(--c-happy-dark); transform: rotate(1.5deg) scale(1.04); }
 .animal-emoji { font-size: 52px; line-height: 1.2; }
 .animal-img { width: 64px; height: 64px; object-fit: contain; }
 .animal-kind { font-size: 14px; font-weight: 700; }
@@ -193,7 +206,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .name-box small { width: 100%; color: var(--ink-soft); font-size: 13px; }
 .choose-say { min-height: 1.9em; font-family: var(--font-story); font-size: 17px; }
 .btn:disabled { opacity: .5; cursor: default; }
-.btn:disabled:hover { background: var(--violet); }
+.btn:disabled:hover { background: var(--c-main); }
 
 /* 元気をなくした状態（色がうすくなるだけ。こわい表現にはしない） */
 .pet[data-mood="weak"] .pet-body { filter: grayscale(.45) saturate(.7); }
@@ -227,7 +240,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
   border-radius: var(--blob-c); font-weight: 700; font-size: 15px;
 }
 
-.timer { margin-top: 16px; height: 10px; background: #EFE9DD; border-radius: 999px; overflow: hidden; }
+.timer { margin-top: 16px; height: 10px; background: var(--c-soft); border-radius: 999px; overflow: hidden; }
 .timer-bar { height: 100%; width: 100%; background: var(--teal); border-radius: 999px; }
 .timer-bar.low { background: var(--pink); }
 
@@ -239,10 +252,10 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
   font-size: 17px; line-height: 1.7; transition: background .12s, transform .12s;
 }
 .choice:nth-child(even) { border-radius: var(--blob-a); }
-.choice:hover:not(:disabled) { background: #F4F8FB; border-color: var(--sky); transform: translateX(3px); }
+.choice:hover:not(:disabled) { background: #EAF2FC; border-color: var(--sky); transform: translateX(3px); }
 .choice:disabled { cursor: default; opacity: .75; }
-.choice.right { background: var(--green); border-color: #9bc778; color: var(--ink-green); opacity: 1; }
-.choice.wrong { background: #FFE3E3; border-color: var(--pink); opacity: 1; }
+.choice.right { background: var(--green); border-color: var(--c-happy-dark); color: var(--ink-green); opacity: 1; }
+.choice.wrong { background: #FFE1DD; border-color: var(--pink); opacity: 1; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .btn {
@@ -250,8 +263,8 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
   border-radius: var(--blob-c); font-weight: 700; font-size: 16px;
 }
 .btn:hover { background: var(--yellow); }
-.btn.primary { background: var(--violet); border-color: #bda3dc; }
-.btn.primary:hover { background: #c6aae3; }
+.btn.primary { background: var(--c-main); border-color: var(--c-main-dark); }
+.btn.primary:hover { background: #6FADEA; }
 .btn.ghost { background: transparent; }
 
 /* ---------- 相棒のふきだし ---------- */
@@ -261,19 +274,19 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .buddy-img { width: 58px; height: 58px; object-fit: contain; }
 .buddy-name { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .bubble {
-  position: relative; flex: 1; background: #F5F1FA; border: 2px solid var(--violet);
+  position: relative; flex: 1; background: #EEF4FD; border: 2px solid var(--c-main);
   border-radius: var(--blob-b); padding: 10px 18px; font-size: 16px;
 }
 .bubble::before {
   content: ""; position: absolute; left: -9px; top: 18px; width: 14px; height: 14px;
-  background: #F5F1FA; border-left: 2px solid var(--violet); border-bottom: 2px solid var(--violet);
+  background: #EEF4FD; border-left: 2px solid var(--c-main); border-bottom: 2px solid var(--c-main);
   transform: rotate(45deg);
 }
 
 /* ---------- ストップ！ ---------- */
 .stop {
   position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-  padding: 16px; background: rgba(59, 57, 67, .55); overflow-y: auto;
+  padding: 16px; background: rgba(43, 52, 103, .55); overflow-y: auto;
 }
 .stop[hidden] { display: none; }
 .stop-card {
@@ -282,12 +295,12 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 }
 .stop-stamp {
   display: inline-block; font-size: clamp(30px, 8vw, 44px); font-weight: 700; letter-spacing: .08em;
-  color: var(--ink-pink); background: var(--pink); border: 4px solid var(--ink-pink);
+  color: var(--ink); background: var(--c-warn); border: 4px solid var(--ink);
   border-radius: var(--blob-c); padding: 0 22px; transform: rotate(-3deg);
 }
 .sign-found { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .sign-found-label { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
-.tag-new { background: var(--yellow); border: 1.5px solid #d9c94f; border-radius: 6px; padding: 0 6px; font-size: 11px; color: var(--ink); }
+.tag-new { background: var(--yellow); border: 1.5px solid var(--c-happy-dark); border-radius: 6px; padding: 0 6px; font-size: 11px; color: var(--ink); }
 .sign-chip {
   display: inline-block; margin: 2px 6px 2px 0; padding: 0 14px; font-size: 14px; font-weight: 700;
   background: color-mix(in srgb, var(--c) 55%, white); border: 2px solid var(--c); border-radius: var(--blob-c);
@@ -298,7 +311,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .q-card { margin-top: 0; }
 .stamp {
   display: inline-block; font-size: clamp(26px, 6vw, 36px); font-weight: 700;
-  background: var(--green); color: var(--ink-green); border: 4px solid #8fbf6b;
+  background: var(--green); color: var(--ink-green); border: 4px solid var(--c-happy-dark);
   border-radius: var(--blob-c); padding: 0 22px; transform: rotate(-2deg);
 }
 .stamp.small { font-size: 24px; }
@@ -317,7 +330,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 }
 .verdict { margin-top: 16px; font-size: 22px; font-weight: 700; }
 .verdict.ok { color: var(--ink-green); }
-.verdict.ng { color: var(--ink-pink); }
+.verdict.ng { color: var(--c-warn-dark); }
 .loading { color: var(--ink-soft); padding: 40px 0; text-align: center; }
 
 /* ---------- 図鑑 ---------- */
@@ -325,7 +338,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .sign { padding: 16px 18px; border-radius: var(--blob-a); border: 2px solid var(--line); background: var(--card); }
 .sign:nth-child(even) { border-radius: var(--blob-b); }
 .sign.on { background: color-mix(in srgb, var(--c) 30%, white); border-color: var(--c); }
-.sign.off { background: #F2EEE6; color: var(--ink-soft); border-style: dashed; }
+.sign.off { background: var(--c-soft); color: var(--ink-soft); border-style: dashed; }
 .sign-icon { font-size: 34px; line-height: 1.2; display: block; }
 .sign h2 { font-size: 18px; margin: 2px 0 4px; }
 .sign p { font-size: 14px; line-height: 1.8; }
@@ -338,7 +351,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .stats span { font-size: 13px; color: var(--ink-soft); }
 table { width: 100%; border-collapse: collapse; background: var(--card); border: 2px solid var(--line); border-radius: var(--blob-c); overflow: hidden; }
 th, td { padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
-th { background: #F4EFE6; font-size: 13px; color: var(--ink-soft); }
+th { background: var(--c-soft); font-size: 13px; color: var(--ink-soft); }
 
 /* ---------- 動き（動きを減らす設定の人には出さない） ---------- */
 @media (prefers-reduced-motion: no-preference) {

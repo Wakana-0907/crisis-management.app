@@ -22,7 +22,7 @@ CM.config = {
     { id: 'panda',   kind: 'ぱんだ',   name: 'タオ',   emoji: '🐼' },
   ],
 
-  ages: { junior: '小中学生', senior: '高校生' },
+  ages: { junior: '小学生', senior: '中高生' },
 
   defaultTimeLimit: 10,   // 秒。場面ごとに timeLimit で上書きできる
   stopDelayMs: 4000,      // 「危ない展開」を見せてから「ストップ！」が出るまで
