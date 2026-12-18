@@ -1,11 +1,11 @@
 import CM from '../core/index.js';
 import img1 from '../../assets/img/1.png';
-import img2 from '../../assets/2.png';
-import img3 from '../../assets/3.png';
-import img4 from '../../assets/4.png';
-import img5 from '../../assets/5.png';
-import img6 from '../../assets/6.png';
-import img7 from '../../assets/7.png';
+import img2 from '../../assets/img/2.png';
+import img3 from '../../assets/img/3.png';
+import img4 from '../../assets/img/4.png';
+import img5 from '../../assets/img/5.png';
+import img6 from '../../assets/img/6.png';
+import img7 from '../../assets/img/7.png';
 /* ------------------------------------------------------------
    sns-01.js — サンプル場面「ゲーム仲間からのDM」（中高生向け）
    書き方は README.md の「場面の追加方法」を見てね
