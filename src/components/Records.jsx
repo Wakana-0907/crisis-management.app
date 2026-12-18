@@ -2,6 +2,7 @@ import CM from '../core/index.js';
 import { useApp } from '../AppContext.js';
 import { SignChip } from './parts.jsx';
 import { plain } from './Rich.jsx';
+import GenreChart from './GenreChart.jsx';
 
 // きろく（データ担当が広げる場所）
 export default function Records() {
@@ -44,6 +45,7 @@ export default function Records() {
         <div><b>{timed}</b><span>時間切れ</span></div>
         <div><b>{dec.filter((r) => r.danger).length}</b><span>{R('ひっかかった回数《かいすう》', '危険な選択の回数')}</span></div>
       </div>
+      <GenreChart />
       <table>
         <thead><tr>
           <th>{R('サイン', '危険サイン')}</th>

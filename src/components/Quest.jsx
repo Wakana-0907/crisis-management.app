@@ -19,6 +19,7 @@ export default function Quest() {
   const found = CM.found.get();
   const list = Object.keys(CM.scenarios).map((id) => CM.scenarios[id]).filter((s) => s.ages && s.ages.indexOf(age) >= 0);
   const nMistakes = CM.review.mistakes(age).length;
+  const rec = CM.stats.recommend(age);   // いちばん苦手なジャンル（おすすめ）
 
   const problems = [];
   Object.keys(CM.scenarios).forEach((id) => CM.engine.validate(CM.scenarios[id]).forEach((p) => problems.push(p)));
@@ -61,6 +62,7 @@ export default function Quest() {
             {[''].concat(cats).map((c) => (
               <button key={c} role="tab" className="cat-tab" data-cat={c} aria-selected={current === c} onClick={() => setCat(c)}>
                 {c ? <Rich v={c} age={age} /> : S('ぜんぶ', 'すべて')}
+                {c && rec && CM.stats.genreOfLabel(c) === rec && <b className="rec-badge">{S('おすすめ', 'おすすめ')}</b>}
               </button>
             ))}
           </div>
@@ -73,6 +75,7 @@ export default function Quest() {
                   <span className="card-emoji" aria-hidden="true">{s.emoji || '🎬'}</span>
                   <span className="card-cat"><Rich v={P(s.category, age)} age={age} /></span>
                   <span className="card-title"><Rich v={P(s.title, age)} age={age} /></span>
+                  {rec && CM.stats.genreOfScenario(s) === rec && <b className="rec-badge on-card">{S('おすすめ', 'おすすめ')}</b>}
                   <span className="card-meta">{S('サイン', '危険サイン')} {got} / {signs.length}</span>
                 </button>
               );

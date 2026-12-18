@@ -195,12 +195,22 @@ import CM from './cm.js';
     const count = function (id) {
       return records.filter(function (r) { return r.type === 'decision' && r.danger && r.sign === id; }).length;
     };
-    const ordered = CM.text.shuffle(found).sort(function (a, b) { return count(b) - count(a); });
+    // 並べる順：①いちばんにがてなジャンル（正解率が低い）のサインを先に
+    //          ②そのあと、まちがえた回数が多いサイン ③回数が同じなら、にがてらしさが高いジャンルから
+    const rec = CM.stats.recommend(age);
+    const genreOf = function (id) { return CM.stats.signGenre(id); };
+    const ordered = CM.text.shuffle(found).sort(function (a, b) {
+      const ra = rec && genreOf(a) === rec ? 1 : 0;
+      const rb = rec && genreOf(b) === rec ? 1 : 0;
+      return (rb - ra) || (count(b) - count(a)) || (CM.stats.weaknessOfSign(b, age) - CM.stats.weaknessOfSign(a, age));
+    });
+    const first = ordered.filter(function (id) { return rec && genreOf(id) === rec; });
+    const rest = ordered.filter(function (id) { return !(rec && genreOf(id) === rec) && count(id) > 0; });
     return build({
       scenario: null,
       bath: true,
       age,
-      missedSigns: ordered.filter(function (id) { return count(id) > 0; }),
+      missedSigns: first.concat(rest),
       metSigns: ordered,
       signs: CM.signs,
       records,
