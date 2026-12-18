@@ -19,7 +19,9 @@ CM.config = {
     { id: 'bear',    kind: 'くま',     name: 'モコ',   emoji: '🐻' },
     { id: 'penguin', kind: 'ぺんぎん', name: 'ペン',   emoji: '🐧' },
     { id: 'fox',     kind: 'きつね',   name: 'コン',   emoji: '🦊' },
-    { id: 'panda',   kind: 'ぱんだ',   name: 'タオ',   emoji: '🐼' },
+    // spline に Spline の「Code Export → React」で出た URL を入れると、3D で動く
+    // （Spline 側のキー：0 通常 / 1 空腹 / 2 汚れてる / 3 お風呂）
+    { id: 'panda',   kind: 'ぱんだ',   name: 'タオ',   emoji: '🐼', spline: 'https://prod.spline.design/AwusvlQJbXnYwN3g/scene.splinecode' },
   ],
 
   ages: { junior: '小学生', senior: '中高生' },
