@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import CM from '../core/index.js';
 import { Rich } from './Rich.jsx';
 import { useApp } from '../AppContext.js';
-import { BuddySay, SignChip, tint } from './parts.jsx';
+import { BuddySay, SignChip } from './parts.jsx';
 
 const P = CM.text.pick;
 const cfg = CM.config;
@@ -133,8 +133,8 @@ export default function Play({ run, onReview, onAgain }) {
   return (
     <>
       <section className="stage">
-        <div className="picture" style={{ background: scene.bg || tint(run.scenario.color, age) }}>
-          <span className="pic-emoji" aria-hidden="true">{scene.emoji || run.scenario.emoji || '🎬'}</span>
+        <div className="picture">
+          {/* イラストを入れる場所：画像がないあいだは、空けたまま */}
           {scene.image && <img className="pic-img" src={scene.image} alt={P(scene.alt, age)} onError={(e) => e.currentTarget.remove()} />}
           <div className="chips">
             <span className="chip"><Rich v={P(run.scenario.title, age)} age={age} /></span>

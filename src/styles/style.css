@@ -122,7 +122,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .card {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
   padding: 18px 20px 16px;
-  background: color-mix(in srgb, var(--c) 30%, white);
+  background: color-mix(in srgb, var(--c) 30%, var(--mixbase, white));
   border: 2px solid var(--c);
   border-radius: var(--blob-a);
   transition: transform .15s;
@@ -144,7 +144,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .pet {
   display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; align-items: start;
   margin-bottom: 26px; padding: 18px clamp(14px, 3vw, 24px);
-  background: color-mix(in srgb, var(--yellow) 30%, white); border: 2px solid color-mix(in srgb, var(--yellow) 70%, white);
+  background: color-mix(in srgb, var(--yellow) 30%, var(--mixbase, white)); border: 2px solid color-mix(in srgb, var(--yellow) 70%, var(--mixbase, white));
   border-radius: var(--blob-b);
 }
 .pet-face {
@@ -177,7 +177,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .mistakes {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
   margin-bottom: 22px; padding: 12px 20px;
-  background: color-mix(in srgb, var(--pink) 28%, white); border: 2px solid var(--pink);
+  background: color-mix(in srgb, var(--pink) 28%, var(--mixbase, white)); border: 2px solid var(--pink);
   border-radius: var(--blob-c);
 }
 .mistakes.none { background: var(--c-soft); border-color: var(--line); }
@@ -217,8 +217,8 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 /* 元気をなくした状態（色がうすくなるだけ。こわい表現にはしない） */
 .pet[data-mood="weak"] .pet-body { filter: grayscale(.45) saturate(.7); }
 .pet[data-mood="faint"] .pet-body { filter: grayscale(.7) saturate(.5); transform: rotate(-9deg); }
-.pet[data-mood="weak"] { background: color-mix(in srgb, var(--blue) 25%, white); border-color: var(--blue); }
-.pet[data-mood="faint"] { background: color-mix(in srgb, var(--lavender) 28%, white); border-color: var(--lavender); }
+.pet[data-mood="weak"] { background: color-mix(in srgb, var(--blue) 25%, var(--mixbase, white)); border-color: var(--blue); }
+.pet[data-mood="faint"] { background: color-mix(in srgb, var(--lavender) 28%, var(--mixbase, white)); border-color: var(--lavender); }
 
 .notice.gain { background: var(--green); color: var(--ink-green); }
 
@@ -228,11 +228,12 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
   border-radius: var(--blob-a); overflow: hidden;
   display: grid; place-items: center;
   border: 2px solid var(--line);
+  background: var(--card);
 }
 .pic-emoji { font-size: clamp(64px, 16vw, 132px); line-height: 1; }
 .pic-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .chips { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-size: 12px; font-weight: 700; background: rgba(255,255,255,.88); padding: 1px 12px; border-radius: var(--blob-c); }
+.chip { font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--card) 88%, transparent); padding: 1px 12px; border-radius: var(--blob-c); }
 .chip.retry { background: var(--peach); transform: rotate(-1.5deg); }
 
 .narration {
@@ -309,7 +310,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .tag-new { background: var(--yellow); border: 1.5px solid var(--c-happy-dark); border-radius: 6px; padding: 0 6px; font-size: 11px; color: var(--ink); }
 .sign-chip {
   display: inline-block; margin: 2px 6px 2px 0; padding: 0 14px; font-size: 14px; font-weight: 700;
-  background: color-mix(in srgb, var(--c) 55%, white); border: 2px solid var(--c); border-radius: var(--blob-c);
+  background: color-mix(in srgb, var(--c) 55%, var(--mixbase, white)); border: 2px solid var(--c); border-radius: var(--blob-c);
 }
 
 /* ---------- エンディング・復習 ---------- */
@@ -343,7 +344,7 @@ ruby rt { font-size: 0.55em; letter-spacing: 0; }
 .signs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 18px; }
 .sign { padding: 16px 18px; border-radius: var(--blob-a); border: 2px solid var(--line); background: var(--card); }
 .sign:nth-child(even) { border-radius: var(--blob-b); }
-.sign.on { background: color-mix(in srgb, var(--c) 30%, white); border-color: var(--c); }
+.sign.on { background: color-mix(in srgb, var(--c) 30%, var(--mixbase, white)); border-color: var(--c); }
 .sign.off { background: var(--c-soft); color: var(--ink-soft); border-style: dashed; }
 .sign-icon { font-size: 34px; line-height: 1.2; display: block; }
 .sign h2 { font-size: 18px; margin: 2px 0 4px; }
@@ -387,7 +388,7 @@ th { background: var(--c-soft); font-size: 13px; color: var(--ink-soft); }
 }
 
 /* ---------- 図鑑：発見 / まちがい、場面のカテゴリ見出し ---------- */
-.sign.miss { background: color-mix(in srgb, var(--c-warn) 18%, white); border: 2px dashed var(--c-warn); }
+.sign.miss { background: color-mix(in srgb, var(--c-warn) 18%, var(--mixbase, white)); border: 2px dashed var(--c-warn); }
 .sign.miss .sign-icon { background: var(--c-warn); color: var(--ink); }
 .tag-found { display: inline-block; margin-right: 8px; padding: 1px 10px; border-radius: 12px 8px 12px 9px;
   background: var(--c-happy); color: var(--ink); font-size: .78rem; font-weight: 700; }
@@ -440,3 +441,56 @@ th { background: var(--c-soft); font-size: 13px; color: var(--ink-soft); }
 :root[data-age="senior"] body { letter-spacing: .02em; line-height: 1.8; }
 :root[data-age="senior"] .narration p { letter-spacing: .03em; }
 :root[data-age="senior"] .stop-stamp { letter-spacing: .12em; }
+
+/* ------------------------------------------------------------
+   レトロゲーム調（角をなくして、ドットの枠・市松の背景・ぐっと押せるボタン）
+   ------------------------------------------------------------ */
+:root, :root[data-age="senior"] {
+  --blob-a: 0; --blob-b: 0; --blob-c: 0;
+  --px: 4px;                       /* 1ドットの大きさ */
+  --frame: var(--c-ink);
+}
+.top, .tabbar { background: var(--card); border-radius: 0; }
+.top { border-bottom: 4px solid var(--frame); }
+.tabbar { border-top: 4px solid var(--frame); }
+
+/* ウィンドウ（角が欠けたドットの枠） */
+.card, .pet, .picture, .ending, .q-card, .stats div, .mistakes, .sign, .choice, .btn, .cat-tab, .seg, .seg button, .tabbar button, .chip, .sign-chip, .bubble {
+  border-radius: 0 !important;
+}
+.card, .pet, .picture, .ending, .q-card, .stats div, .mistakes, .sign {
+  border: 0 !important;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--frame), 0 var(--px) 0 0 var(--frame),
+    calc(var(--px) * -1) 0 0 0 var(--frame), var(--px) 0 0 0 var(--frame),
+    var(--px) calc(var(--px) * 2) 0 0 color-mix(in srgb, var(--frame) 30%, transparent);
+  margin-top: var(--px); margin-bottom: calc(var(--px) * 2);
+}
+.btn, .choice {
+  border: 0 !important;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--frame), 0 var(--px) 0 0 var(--frame),
+    calc(var(--px) * -1) 0 0 0 var(--frame), var(--px) 0 0 0 var(--frame),
+    0 calc(var(--px) * 2) 0 0 color-mix(in srgb, var(--frame) 35%, transparent);
+  margin-bottom: calc(var(--px) * 2);
+}
+.btn:active, .choice:active { transform: translateY(var(--px)); box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--frame), 0 var(--px) 0 0 var(--frame),
+    calc(var(--px) * -1) 0 0 0 var(--frame), var(--px) 0 0 0 var(--frame); }
+.cat-tab, .sign-chip, .chip { box-shadow: 0 0 0 2px var(--frame); border: 0 !important; }
+.gauge, .gauge span { border-radius: 0 !important; }
+.gauge { box-shadow: 0 0 0 2px var(--frame); }
+
+/* ドット絵の背景：青空・雲・草むら */
+body {
+  background-color: #CFE6FB;
+  image-rendering: pixelated;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2296%22 shape-rendering=%22crispEdges%22%3E%3Crect x=%220%22 y=%2224%22 width=%2264%22 height=%2224%22 fill=%22%237ACB5B%22/%3E%3Crect x=%220%22 y=%2248%22 width=%2264%22 height=%2224%22 fill=%22%2363B94A%22/%3E%3Crect x=%220%22 y=%2272%22 width=%2264%22 height=%2224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%220%22 y=%2216%22 width=%228%22 height=%2216%22 fill=%22%237ACB5B%22/%3E%3Crect x=%228%22 y=%228%22 width=%228%22 height=%2216%22 fill=%22%237ACB5B%22/%3E%3Crect x=%2216%22 y=%2216%22 width=%228%22 height=%2216%22 fill=%22%237ACB5B%22/%3E%3Crect x=%2224%22 y=%2224%22 width=%228%22 height=%228%22 fill=%22%237ACB5B%22/%3E%3Crect x=%2232%22 y=%228%22 width=%228%22 height=%2216%22 fill=%22%237ACB5B%22/%3E%3Crect x=%2240%22 y=%2216%22 width=%228%22 height=%2216%22 fill=%22%237ACB5B%22/%3E%3Crect x=%2248%22 y=%228%22 width=%228%22 height=%2216%22 fill=%22%237ACB5B%22/%3E%3Crect x=%2256%22 y=%2224%22 width=%228%22 height=%228%22 fill=%22%237ACB5B%22/%3E%3Crect x=%220%22 y=%2224%22 width=%2264%22 height=%224%22 fill=%22%239BDD78%22/%3E%3Crect x=%228%22 y=%2240%22 width=%228%22 height=%224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%2240%22 y=%2236%22 width=%228%22 height=%224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%2224%22 y=%2260%22 width=%228%22 height=%224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%2256%22 y=%2264%22 width=%228%22 height=%224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%2216%22 y=%2284%22 width=%228%22 height=%224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%2248%22 y=%2288%22 width=%228%22 height=%224%22 fill=%22%234F9E3C%22/%3E%3Crect x=%2232%22 y=%2252%22 width=%224%22 height=%224%22 fill=%22%239BDD78%22/%3E%3Crect x=%224%22 y=%2276%22 width=%224%22 height=%224%22 fill=%22%239BDD78%22/%3E%3Crect x=%2244%22 y=%2276%22 width=%224%22 height=%224%22 fill=%22%239BDD78%22/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22240%22 shape-rendering=%22crispEdges%22%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.92%22%3E%3Crect x=%2240%22 y=%2232%22 width=%2224%22 height=%228%22/%3E%3Crect x=%2232%22 y=%2240%22 width=%2256%22 height=%228%22/%3E%3Crect x=%2224%22 y=%2248%22 width=%2280%22 height=%228%22/%3E%3Crect x=%2224%22 y=%2256%22 width=%2280%22 height=%228%22/%3E%3Crect x=%2232%22 y=%2264%22 width=%2264%22 height=%228%22/%3E%3Crect x=%22216%22 y=%22104%22 width=%2216%22 height=%228%22/%3E%3Crect x=%22208%22 y=%22112%22 width=%2240%22 height=%228%22/%3E%3Crect x=%22208%22 y=%22120%22 width=%2248%22 height=%228%22/%3E%3Crect x=%22216%22 y=%22128%22 width=%2232%22 height=%228%22/%3E%3Crect x=%22112%22 y=%22168%22 width=%2224%22 height=%228%22/%3E%3Crect x=%22104%22 y=%22176%22 width=%2256%22 height=%228%22/%3E%3Crect x=%2296%22 y=%22184%22 width=%2280%22 height=%228%22/%3E%3Crect x=%2296%22 y=%22192%22 width=%2280%22 height=%228%22/%3E%3Crect x=%22104%22 y=%22200%22 width=%2264%22 height=%228%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.6%22%3E%3Crect x=%22248%22 y=%2216%22 width=%2216%22 height=%228%22/%3E%3Crect x=%22240%22 y=%2224%22 width=%2240%22 height=%228%22/%3E%3Crect x=%22240%22 y=%2232%22 width=%2248%22 height=%228%22/%3E%3Crect x=%22248%22 y=%2240%22 width=%2232%22 height=%228%22/%3E%3Crect x=%2216%22 y=%22120%22 width=%2216%22 height=%228%22/%3E%3Crect x=%228%22 y=%22128%22 width=%2240%22 height=%228%22/%3E%3Crect x=%228%22 y=%22136%22 width=%2248%22 height=%228%22/%3E%3Crect x=%2216%22 y=%22144%22 width=%2232%22 height=%228%22/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #A9D3F8 0 25%, #BCDDFA 25% 50%, #CFE6FB 50% 75%, #E3F1FD 75% 100%);
+  background-size: 64px 96px, 320px 240px, 100% 100%;
+  background-position: left bottom 56px, 0 0, 0 0;
+  background-repeat: repeat-x, repeat, no-repeat;
+  background-attachment: fixed, fixed, fixed;
+}

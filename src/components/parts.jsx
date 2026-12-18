@@ -20,7 +20,7 @@ export function tone(color, age) {
 }
 
 export function tint(color, age) {
-  return color ? 'color-mix(in srgb, ' + tone(color, age) + ' 38%, white)' : '#EDE6DA';
+  return color ? 'color-mix(in srgb, ' + tone(color, age) + ' 38%, var(--mixbase, white))' : '#EDE6DA';
 }
 
 // 見つけたサインの小さなラベル
