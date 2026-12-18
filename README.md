@@ -268,3 +268,18 @@ CM.hooks.makeReview = async function (ctx) {
 - **まちがえる** と、図鑑には「まちがい」（名前はかくれたまま）と出る。あとで正解すると「発見」に変わる
 - ストップ画面では、サインの名前は出さない（正解したときの楽しみにするため）
 - 復習テストの答えも、同じように図鑑に反映される
+## 3D のキャラ（Spline）
+
+パンダは Spline で作った 3D で動かせます。ほかの動物は今までどおり絵文字です。
+
+1. Spline で **Export → Code Export → React** → **Export Code** を押し、出てきた URL（`https://prod.spline.design/…/scene.splinecode`）をコピー
+2. `src/core/cm.js` の `animals` のパンダの行の `spline: ''` に、その URL を貼る
+3. `npm install`（Spline のパッケージが入る）→ `npm run dev`
+
+- Spline 側のキー：**0 通常 / 1 空腹 / 2 汚れてる / 3 お風呂**。アプリはペットの状態を見て、このキーをコードから押す（`src/components/SplinePet.jsx`）
+  - まんぷくが少ない・元気がない → 1、きれいが少ない → 2、それ以外 → 0
+  - おふろ（復習テスト）から帰ってきたとき → 4秒だけ 3、そのあと今の状態
+- Spline のシーンを直したら、もう一度 **Export Code** を押す（URL は同じまま反映される）
+- URL がまちがっている・ネットにつながらないときは、アプリは止まらず、絵文字のパンダにもどる
+- 3D の読みこみは、3D の動物をえらんだ人のときだけ（ほかの動物の人には読みこまない）
+

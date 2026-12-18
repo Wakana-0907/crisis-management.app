@@ -120,6 +120,7 @@ import CM from './cm.js';
         s.clean = clamp(s.clean + gain);
         const real = Math.round(s.clean - before);
         CM.records.add({ type: 'pet', action: 'bath', correct, total, gain: real });
+        pet.lastBathAt = Date.now(); // 3D キャラの「お風呂」の動きに使う（保存はしない）
         return { gain: real, clean: Math.round(s.clean) };
       });
     },
