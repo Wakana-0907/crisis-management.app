@@ -9,8 +9,18 @@ export function signName(id, age) {
   return s ? P(s.name, age) : id;
 }
 
-export function tint(color) {
-  return color ? 'color-mix(in srgb, ' + color + ' 38%, white)' : '#EDE6DA';
+// 中高生むけは、サインや場面の色を、ごはんの画面と同じ色（青・黄）にそろえる
+const SENIOR_COLORS = ['var(--c-main)', 'var(--c-happy)'];
+export function tone(color, age) {
+  if (!color) return color;
+  if (age !== 'senior') return color;
+  let h = 0;
+  for (const ch of String(color)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return SENIOR_COLORS[h % SENIOR_COLORS.length];
+}
+
+export function tint(color, age) {
+  return color ? 'color-mix(in srgb, ' + tone(color, age) + ' 38%, white)' : '#EDE6DA';
 }
 
 // 見つけたサインの小さなラベル
@@ -18,7 +28,7 @@ export function SignChip({ id }) {
   const { age } = useApp();
   const s = CM.signs[id] || {};
   return (
-    <span className="sign-chip" style={{ '--c': s.color || '#D3BCE8' }}>
+    <span className="sign-chip" style={{ '--c': tone(s.color || '#D3BCE8', age) }}>
       {s.icon || '🔎'} <Rich v={signName(id, age)} age={age} />
     </span>
   );

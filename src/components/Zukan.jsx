@@ -1,7 +1,7 @@
 import CM from '../core/index.js';
 import { Rich } from './Rich.jsx';
 import { useApp } from '../AppContext.js';
-import { visibleSigns } from './parts.jsx';
+import { visibleSigns, tone } from './parts.jsx';
 
 const P = CM.text.pick;
 
@@ -40,7 +40,7 @@ export default function Zukan() {
           }
           const date = new Date(found[id]);
           return (
-            <article key={id} className="sign on" style={{ '--c': s.color || '#D3BCE8' }}>
+            <article key={id} className="sign on" style={{ '--c': tone(s.color || '#D3BCE8', age) }}>
               <span className="sign-icon" aria-hidden="true">{s.icon || '🔎'}</span>
               <h2><Rich v={P(s.name, age)} age={age} /></h2>
               <p><Rich v={s.desc} age={age} /></p>

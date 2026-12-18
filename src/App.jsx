@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useState } from 'react';
 import CM from './core/index.js';
 import { AppContext } from './AppContext.js';
 import { Rich } from './components/Rich.jsx';
@@ -70,6 +70,8 @@ export default function App() {
   const setSlow = (v) => { CM.settings.save({ slow: v }); setSettings(CM.settings.get()); };
 
   useEffect(() => { document.title = CM.config.title; }, []);
+  // 年齢で、色や字の雰囲気を切りかえる（styles/style.css の末尾を見てね）
+  useLayoutEffect(() => { document.documentElement.dataset.age = age; }, [age]);
 
   const ctx = useMemo(
     () => ({ age, S, R, go, bump, cat, setCat, startScenario, startMistakes, startBath }),

@@ -1,6 +1,7 @@
 import CM from '../core/index.js';
 import { Rich } from './Rich.jsx';
 import { useApp } from '../AppContext.js';
+import { tone } from './parts.jsx';
 
 const P = CM.text.pick;
 const cfg = CM.config;
@@ -68,7 +69,7 @@ export default function Quest() {
               const signs = CM.engine.signsOf(s);
               const got = signs.filter((x) => found[x]).length;
               return (
-                <button key={s.id} className="card" data-scenario={s.id} style={{ '--c': s.color || '#D3BCE8' }} onClick={() => startScenario(s.id)}>
+                <button key={s.id} className="card" data-scenario={s.id} style={{ '--c': tone(s.color || '#D3BCE8', age) }} onClick={() => startScenario(s.id)}>
                   <span className="card-emoji" aria-hidden="true">{s.emoji || '🎬'}</span>
                   <span className="card-cat"><Rich v={P(s.category, age)} age={age} /></span>
                   <span className="card-title"><Rich v={P(s.title, age)} age={age} /></span>

@@ -133,7 +133,7 @@ export default function Play({ run, onReview, onAgain }) {
   return (
     <>
       <section className="stage">
-        <div className="picture" style={{ background: scene.bg || tint(run.scenario.color) }}>
+        <div className="picture" style={{ background: scene.bg || tint(run.scenario.color, age) }}>
           <span className="pic-emoji" aria-hidden="true">{scene.emoji || run.scenario.emoji || '🎬'}</span>
           {scene.image && <img className="pic-img" src={scene.image} alt={P(scene.alt, age)} onError={(e) => e.currentTarget.remove()} />}
           <div className="chips">
